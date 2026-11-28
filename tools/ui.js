@@ -43,7 +43,7 @@
     const activePanel = document.querySelector(`[data-game-panel="${name}"]`);
     if (activePanel) {
       activePanel.focus();
-      activePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      activePanel.scrollIntoView({ block: "nearest" });
     }
   }
 

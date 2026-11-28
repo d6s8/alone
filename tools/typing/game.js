@@ -10,13 +10,19 @@
   const resetStatsBtn = document.getElementById("tt-reset-stats");
   const statsDialog = document.getElementById("tt-stats-dialog");
   const statsBody = document.getElementById("tt-stats-body");
+  const promptEl = document.getElementById("tt-prompt");
+  const announcement = document.getElementById("tt-announcement");
   const STATS_KEY = "alone.typing.stats.v1";
 
-  let target = "";
+  let targetWords = [];
+  let wordElements = [];
   let typed = "";
   let startTime = null;
-  let finished = false;
-  let duration = 0;
+  let timer;
+  let result = null;
+  let attempts = 0;
+  let correctAttempts = 0;
+  let composing = false;
   let stats = readStats();
 
   function defaultStats() {
@@ -24,107 +30,159 @@
   }
 
   function readStats() {
-    try {
-      const saved = window.localStorage.getItem(STATS_KEY);
-      return saved ? { ...defaultStats(), ...JSON.parse(saved) } : defaultStats();
-    } catch (error) {
-      console.error("Could not read the typing test stats.", error);
-      return defaultStats();
-    }
-  }
-
-  function saveStats() {
-    try {
-      window.localStorage.setItem(STATS_KEY, JSON.stringify(stats));
-    } catch (error) {
-      console.error("Could not save the typing test stats.", error);
-    }
-  }
-
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, (ch) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-    }[ch]));
+    const values = readSavedValue(STATS_KEY);
+    return Object.fromEntries(Object.keys(defaultStats()).map((key) => {
+      const value = values?.[key];
+      return [key, Number.isFinite(value) && value >= 0 ? value : 0];
+    }));
   }
 
   function startTest() {
-    target = M.generateText(6, Math.random);
+    clearInterval(timer);
+    const target = M.generateText(6, Math.random);
+    targetWords = target.split(" ");
+    promptEl.textContent = target;
     typed = "";
     startTime = null;
-    finished = false;
-    duration = 0;
+    result = null;
+    attempts = 0;
+    correctAttempts = 0;
+    composing = false;
+    announcement.textContent = "";
     inputEl.value = "";
-    inputEl.disabled = false;
-    inputEl.maxLength = target.length;
+    inputEl.maxLength = 256;
+    inputEl.readOnly = false;
+    targetEl.replaceChildren();
+    wordElements = targetWords.map((word, index) => {
+      const wrapper = document.createElement("span");
+      wrapper.className = "tt-word";
+      const letters = Array.from(word, (letter) => characterSpan(letter));
+      const extra = document.createElement("span");
+      extra.className = "tt-extra";
+      const boundary = characterSpan(index < targetWords.length - 1 ? " " : "");
+      boundary.classList.add("tt-boundary");
+      wrapper.append(...letters, extra, boundary);
+      targetEl.append(wrapper);
+      return { letters, extra, boundary };
+    });
     renderTarget();
     renderStats();
+    renderStatus();
+  }
+
+  function characterSpan(character) {
+    const span = document.createElement("span");
+    span.className = "tt-char";
+    span.textContent = character;
+    return span;
   }
 
   function renderTarget() {
-    let html = "";
-    const n = finished ? target.length : Math.min(typed.length, target.length);
-    const cursor = finished ? -1 : Math.min(inputEl.selectionStart, target.length);
-    for (let i = 0; i <= target.length; i++) {
-      if (i === cursor) html += '<span class="tt-cursor" aria-hidden="true"></span>';
-      if (i === target.length) break;
-      const state = i >= n ? "is-rest" : typed[i] === target[i] ? "is-correct" : "is-error";
-      html += `<span class="tt-char ${state}">${escapeHtml(target[i])}</span>`;
+    const words = typed.split(" ");
+    const activeWord = words.length - 1;
+    wordElements.forEach(({ letters, extra, boundary }, index) => {
+      const entered = Array.from(words[index] ?? "");
+      const active = !result && index === activeWord;
+      const submitted = index < activeWord || Boolean(result);
+      letters.forEach((letter, position) => {
+        const state = position < entered.length
+          ? entered[position] === targetWords[index][position] ? "is-correct" : "is-error"
+          : submitted ? "is-missed" : "";
+        letter.className = state ? `tt-char ${state}` : "tt-char";
+        letter.classList.toggle("is-caret", active && position === entered.length);
+      });
+      const excess = entered.slice(letters.length);
+      extra.textContent = excess.length > 5 ? `${excess.slice(0, 4).join("")}…` : excess.join("");
+      boundary.classList.toggle("is-caret", active && entered.length >= letters.length);
+      boundary.classList.toggle("is-missed", index < activeWord && entered.length < letters.length);
+    });
+  }
+
+  function elapsedSeconds() {
+    return (performance.now() - startTime) / 1000;
+  }
+
+  function accuracy() {
+    return attempts ? Math.round(100 * correctAttempts / attempts) : 100;
+  }
+
+  function renderStatus() {
+    if (result) {
+      statusEl.textContent = `${result.wpm} wpm · ${result.accuracy}% accuracy · ${result.duration.toFixed(1)}s`;
+    } else if (startTime === null) {
+      statusEl.textContent = "Ready to type.";
+    } else {
+      const duration = elapsedSeconds();
+      const wpm = duration < 1 ? 0 : M.computeWpm(M.countCorrectCharacters(typed, targetWords), duration);
+      statusEl.textContent = `${wpm} wpm · ${accuracy()}% accuracy · ${Math.floor(duration)}s`;
     }
-    targetEl.innerHTML = html;
-  }
-
-  function liveWpm() {
-    const raw = startTime ? M.computeWpm(typed.length, M.elapsedSeconds(startTime)) : 0;
-    return Math.min(raw, 999);
-  }
-
-  function liveAccuracy() {
-    return startTime ? M.computeAccuracy(typed, target) : 100;
   }
 
   function renderStats() {
-    if (finished && startTime) {
-      statusEl.textContent = `${stats.lastWpm} wpm · ${stats.lastAccuracy}% accuracy · ${Math.round(duration)}s`;
-    } else {
-      statusEl.textContent = `live ${liveWpm()} wpm · ${liveAccuracy()}%`;
-    }
     statsEl.textContent = `tests ${stats.tests} · best ${stats.bestWpm} wpm · best ${stats.bestAccuracy}%`;
   }
 
   function onInput() {
-    if (finished) return;
-    typed = inputEl.value;
-    if (startTime === null && typed.length > 0) startTime = Date.now();
-    renderTarget();
-    renderStats();
-    if (!finished && typed.length >= target.length) finishTest();
+    if (result || composing) return;
+    const words = inputEl.value.replace(/\s/g, " ").split(" ");
+    const lastIndex = targetWords.length - 1;
+    const lastLength = targetWords[lastIndex].length;
+    const enteredWords = words.slice(0, targetWords.length);
+    if (enteredWords.length === targetWords.length) {
+      enteredWords[lastIndex] = Array.from(enteredWords[lastIndex]).slice(0, lastLength).join("");
+    }
+    const next = enteredWords.join(" ");
+    if (inputEl.value !== next) inputEl.value = next;
+    moveCaretToEnd();
+    if (next !== typed) {
+      if (startTime === null) {
+        startTime = performance.now();
+        timer = setInterval(renderStatus, 250);
+      }
+
+      let common = 0;
+      const previous = Array.from(typed);
+      const current = Array.from(next);
+      // Keep corrected mistakes in the accuracy total and score only newly entered text.
+      while (common < previous.length && previous[common] === current[common]) common += 1;
+      attempts += current.length - common;
+      correctAttempts += M.countCorrectCharacters(next, targetWords)
+        - M.countCorrectCharacters(current.slice(0, common).join(""), targetWords);
+      typed = next;
+    }
+    if (words.length > targetWords.length || Array.from(enteredWords[lastIndex] ?? "").length === lastLength) {
+      finishTest();
+    } else {
+      renderTarget();
+      renderStatus();
+    }
   }
 
   function finishTest() {
-    if (finished) return;
-    finished = true;
-    duration = M.elapsedSeconds(startTime);
-    inputEl.disabled = true;
-    const rawWpm = M.computeWpm(typed.length, duration);
-    const wpm = Math.min(rawWpm, 999);
-    const accuracy = M.computeAccuracy(typed, target);
+    if (result || startTime === null) return;
+    clearInterval(timer);
+    const duration = elapsedSeconds();
+    const wpm = M.computeWpm(M.countCorrectCharacters(typed, targetWords), duration);
+    result = { wpm, accuracy: accuracy(), duration };
+    inputEl.readOnly = true;
     stats.tests += 1;
     stats.lastWpm = wpm;
-    stats.lastAccuracy = accuracy;
+    stats.lastAccuracy = result.accuracy;
     stats.bestWpm = Math.max(stats.bestWpm, wpm);
-    stats.bestAccuracy = Math.max(stats.bestAccuracy, accuracy);
+    stats.bestAccuracy = Math.max(stats.bestAccuracy, result.accuracy);
     stats.avgWpm = (stats.avgWpm * (stats.tests - 1) + wpm) / stats.tests;
-    saveStats();
+    writeSavedValue(STATS_KEY, stats);
     renderTarget();
     renderStats();
-    renderStatsDialog();
+    renderStatus();
+    announcement.textContent = statusEl.textContent;
   }
 
   function renderStatsDialog() {
     statsBody.replaceChildren();
     const rows = [
       ["tests", stats.tests],
-      ["avg wpm", stats.avgWpm],
+      ["avg wpm", Math.round(stats.avgWpm)],
       ["best wpm", stats.bestWpm],
       ["best accuracy", stats.bestAccuracy],
     ];
@@ -141,19 +199,38 @@
 
   function resetStats() {
     stats = defaultStats();
-    saveStats();
+    writeSavedValue(STATS_KEY, stats);
     renderStatsDialog();
     renderStats();
-    statusEl.textContent = "Stats reset.";
+    announcement.textContent = "Stats reset.";
   }
 
+  function moveCaretToEnd() {
+    const end = inputEl.value.length;
+    if (!composing && (inputEl.selectionStart !== end || inputEl.selectionEnd !== end)) {
+      inputEl.setSelectionRange(end, end);
+    }
+  }
+
+  inputEl.addEventListener("compositionstart", () => { composing = true; });
+  inputEl.addEventListener("compositionend", () => {
+    composing = false;
+    onInput();
+  });
   inputEl.addEventListener("input", onInput);
-  inputEl.addEventListener("click", renderTarget);
-  inputEl.addEventListener("keyup", renderTarget);
+  inputEl.addEventListener("focus", moveCaretToEnd);
+  inputEl.addEventListener("click", moveCaretToEnd);
+  inputEl.addEventListener("select", moveCaretToEnd);
+  inputEl.addEventListener("paste", (event) => event.preventDefault());
+  inputEl.addEventListener("drop", (event) => event.preventDefault());
+  inputEl.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    if (typed.split(" ").length === targetWords.length) finishTest();
+  });
   newTestBtn.addEventListener("click", () => {
     startTest();
-    inputEl.focus();
-    statusEl.textContent = "Type the text.";
+    inputEl.focus({ preventScroll: true });
   });
   resetStatsBtn.addEventListener("click", resetStats);
   document.getElementById("tt-stats-open").addEventListener("click", () => {
@@ -162,5 +239,4 @@
   });
 
   startTest();
-  statusEl.textContent = "Start typing…";
 })();

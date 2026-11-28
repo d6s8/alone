@@ -23,8 +23,12 @@ html {
 body {
   margin: 0;
   min-width: 320px;
+  min-height: 100vh;
   background:
-    radial-gradient(ellipse at 18% 0%, rgba(116, 87, 67, 0.12), transparent 34rem),
+    radial-gradient(circle, rgba(231, 229, 223, 0.085) 0.55px, transparent 1px) center top / 20px 20px,
+    radial-gradient(ellipse min(73vw, 50rem) 35rem at 13% 0, rgba(168, 110, 66, 0.18), transparent),
+    radial-gradient(ellipse min(78vw, 58rem) 43rem at right 34rem, rgba(80, 119, 135, 0.17), transparent),
+    radial-gradient(ellipse min(74vw, 52rem) 32rem at 8% bottom, rgba(91, 107, 101, 0.14), transparent),
     var(--page);
   color: var(--text);
   font-family: var(--mono);
@@ -115,10 +119,11 @@ button {
   gap: 32px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 78% 42%, rgba(231, 173, 107, 0.12), transparent 14rem),
-    linear-gradient(135deg, #201e1b, #1a1918);
-  border: 1px solid var(--line);
+    radial-gradient(ellipse at 83% 35%, rgba(231, 173, 107, 0.15), transparent 57%),
+    linear-gradient(135deg, #25211e, #1b1a1a 72%);
+  border: 1px solid rgba(232, 173, 118, 0.18);
   border-radius: 8px;
+  box-shadow: 0 16px 44px -24px rgba(0, 0, 0, 0.8), inset 0 1px rgba(255, 235, 216, 0.04);
 }
 
 .hero-copy {
@@ -205,15 +210,27 @@ button {
 }
 
 .section-block {
-  margin: 0 0 54px;
+  margin: 0 0 clamp(36px, 6vw, 58px);
 }
 
 .section-heading {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: clamp(10px, 2vw, 18px);
   margin-bottom: 18px;
+}
+
+.section-heading::after {
+  flex: 1;
+  min-width: 12px;
+  height: 1px;
+  align-self: center;
+  background: linear-gradient(90deg, rgba(232, 173, 118, 0.19), var(--line) 55%, transparent);
+  content: "";
+}
+
+.section-heading .section-count {
+  order: 1;
 }
 
 .section-count,
@@ -244,6 +261,7 @@ button {
   justify-content: space-between;
   border: 1px solid rgba(255, 255, 255, 0.055);
   border-radius: 7px;
+  box-shadow: 0 8px 18px -13px rgba(0, 0, 0, 0.8);
   transition: transform 160ms ease, border-color 160ms ease, filter 160ms ease;
 }
 
@@ -867,6 +885,16 @@ button {
 
 .game-panel {
   margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-panel:not([hidden]) {
+    animation: game-panel-enter 180ms ease-out both;
+  }
+}
+
+@keyframes game-panel-enter {
+  from { opacity: 0; }
 }
 
 .game-panel[hidden] {

@@ -11,6 +11,7 @@
   const wordLengthSelect = document.getElementById("word-length");
   const wordLanguageSelect = document.getElementById("word-language");
   const wordPastToggle = document.getElementById("word-past-toggle");
+  const wordNewGame = document.getElementById("word-new-game");
   const wordPuzzleMeta = document.getElementById("word-puzzle-meta");
   const wordGrid = document.getElementById("word-grid");
   const wordStatus = document.getElementById("word-status");
@@ -37,6 +38,8 @@
   let wordFinished = false;
   let wordResultRecorded = false;
   let wordKeyboardStates = {};
+  const stateRank = { "is-absent": 1, "is-present": 2, "is-correct": 3 };
+  const stateLabels = { "is-absent": "absent", "is-present": "elsewhere", "is-correct": "correct" };
 
   wordLanguageSelect.value = wordLanguage;
 
@@ -68,10 +71,7 @@
         button.className = "word-key";
         button.dataset.key = key;
         button.textContent = key === "BACKSPACE" ? "⌫" : key === "ENTER" ? "enter" : key.toLocaleLowerCase();
-        button.setAttribute(
-          "aria-label",
-          key === "BACKSPACE" ? "Backspace" : key === "ENTER" ? "Submit guess" : key,
-        );
+        button.setAttribute("aria-label", key === "BACKSPACE" ? "Backspace" : key === "ENTER" ? "Submit guess" : key);
         if (key === "ENTER" || key === "BACKSPACE") {
           button.classList.add("word-key--wide");
         }
@@ -81,6 +81,25 @@
     });
   }
 
+  function updateKeyboardStates({ word, states }) {
+    states.forEach((state, index) => {
+      const letter = word[index];
+      if (!wordKeyboardStates[letter] || stateRank[state] > stateRank[wordKeyboardStates[letter]]) {
+        wordKeyboardStates[letter] = state;
+      }
+    });
+  }
+
+  function updateWordStatus() {
+    const remaining = 6 - wordGuesses.length;
+    if (wordGuesses.at(-1)?.word === wordAnswer) {
+      wordStatus.textContent = `Solved in ${wordGuesses.length}/6.`;
+    } else if (wordFinished) {
+      wordStatus.textContent = `The word was ${wordAnswer}.`;
+    } else {
+      wordStatus.textContent = `${remaining} ${remaining === 1 ? "try" : "tries"} left.`;
+    }
+  }
 
   function persistWordGame() {
     writeSavedValue(wordStorageKey, {
@@ -110,41 +129,33 @@
     const daily = mode === "daily" || mode === "past";
     const dailyPuzzle = daily ? dailyWordFor(language, wordLength, dateKey) : null;
     const answers = wordAnswerList(language, wordLength);
-    const saved = forceNew ? null : readSavedValue(wordStorageKey);
+    const saved = readSavedValue(wordStorageKey);
+    const validSave = !forceNew && wordSaveIsValid(saved, daily ? dailyPuzzle.answer : saved?.answer, language, wordLength)
+      && (daily || answers.includes(saved.answer)) ? saved : null;
+    const nextAnswers = forceNew ? answers.filter((answer) => answer !== saved?.answer) : answers;
     wordAnswer = daily
       ? dailyPuzzle.answer
-      : saved && typeof saved.answer === "string" && answers.includes(saved.answer)
-        ? saved.answer
-        : answers[Math.floor(Math.random() * answers.length)];
+      : validSave?.answer ?? nextAnswers[Math.floor(Math.random() * nextAnswers.length)];
 
-    if (saved && !wordSaveIsValid(saved, wordAnswer, wordLanguage, wordLength)) {
-      console.error("Saved Wordle progress is malformed; starting a fresh puzzle.");
-    }
-    const validSave = wordSaveIsValid(saved, wordAnswer, wordLanguage, wordLength) ? saved : null;
-    wordGuesses = validSave ? validSave.guesses : [];
-    wordCurrentGuess = validSave ? validSave.currentGuess : "";
-    wordFinished = validSave ? Boolean(validSave.finished) : false;
-    wordResultRecorded = validSave ? Boolean(validSave.resultRecorded) : false;
+    wordGuesses = validSave ? validSave.guesses.map(({ word }) => ({ word, states: scoreWordGuess(word, wordAnswer) })) : [];
+    wordFinished = wordGuesses.length === 6 || wordGuesses.at(-1)?.word === wordAnswer;
+    wordCurrentGuess = wordFinished ? "" : validSave?.currentGuess ?? "";
+    wordResultRecorded = wordFinished && Boolean(validSave?.resultRecorded);
     wordKeyboardStates = {};
+    wordGuesses.forEach(updateKeyboardStates);
 
-    wordGuesses.forEach((entry) => {
-      entry.word.split("").forEach((letter, index) => {
-        const nextState = entry.states[index];
-        const rank = { "is-absent": 1, "is-present": 2, "is-correct": 3 };
-        if (!wordKeyboardStates[letter] || rank[nextState] > rank[wordKeyboardStates[letter]]) {
-          wordKeyboardStates[letter] = nextState;
-        }
-      });
-    });
-
-    wordModeSelect.value = mode === "infinite" ? "infinite" : "daily";
+    wordModeSelect.value = mode;
+    wordNewGame.textContent = mode === "past" ? "replay puzzle" : "new game";
+    wordNewGame.title = mode === "past" ? "Restart this archived puzzle" : "Start a new endless puzzle";
     wordPuzzleMeta.textContent = mode === "infinite"
       ? `${wordLength} ${wordLanguage === "ru" ? "букв" : "letters"} · endless mode`
       : `${mode === "past" ? "archive" : "daily"} #${dailyPuzzle.day} · ${dateKeyToShortDate(dateKey)}`;
     wordGrid.style.setProperty("--word-length", String(wordLength));
-    wordGrid.style.setProperty("--word-cell-size", wordLength > 5 ? "36px" : "42px");
+    wordGrid.style.setProperty("--word-grid-width", `${wordLength * (wordLength > 5 ? 38 : 44) + (wordLength - 1) * 4}px`);
+    createWordGrid();
     createWordKeyboard();
     renderWordGame();
+    updateWordStatus();
 
     if (!validSave) {
       persistWordGame();
@@ -196,97 +207,29 @@
       wordGrid.classList.remove("is-shaking");
       void wordGrid.offsetWidth;
       wordGrid.classList.add("is-shaking");
-      if (!motionIsReduced() && typeof wordGrid.animate === "function") {
-        wordGrid.animate(
-          [
-            { transform: "translateX(0)" },
-            { transform: "translateX(-7px)" },
-            { transform: "translateX(6px)" },
-            { transform: "translateX(-4px)" },
-            { transform: "translateX(0)" },
-          ],
-          { duration: 280, easing: "ease-out" },
-        );
-      }
       return;
     }
 
-    const states = scoreWordGuess(wordCurrentGuess, wordAnswer);
-    wordGuesses.push({ word: wordCurrentGuess, states });
+    wordGrid.classList.remove("is-shaking");
+    const entry = { word: wordCurrentGuess, states: scoreWordGuess(wordCurrentGuess, wordAnswer) };
+    wordGuesses.push(entry);
     wordCurrentGuess = "";
-    states.forEach((state, index) => {
-      const letter = wordGuesses[wordGuesses.length - 1].word[index];
-      const rank = { "is-absent": 1, "is-present": 2, "is-correct": 3 };
-      if (!wordKeyboardStates[letter] || rank[state] > rank[wordKeyboardStates[letter]]) {
-        wordKeyboardStates[letter] = state;
-      }
-    });
+    updateKeyboardStates(entry);
 
-    const won = wordGuesses[wordGuesses.length - 1].word === wordAnswer;
+    const won = entry.word === wordAnswer;
     wordFinished = won || wordGuesses.length === 6;
-    if (won) {
-      wordStatus.textContent = `Solved in ${wordGuesses.length}/6.`;
-    } else if (wordFinished) {
-      wordStatus.textContent = `The word was ${wordAnswer}.`;
-    } else {
-      wordStatus.textContent = `${6 - wordGuesses.length} ${6 - wordGuesses.length === 1 ? "try" : "tries"} left.`;
-    }
+    updateWordStatus();
     if (wordFinished) {
       updateWordStats(won);
     }
 
     persistWordGame();
     renderWordGame(wordGuesses.length - 1);
-    animateWordGuessRow(wordGuesses.length - 1);
-    if (wordArchiveDialog.open) {
-      renderWordArchive();
-    }
   }
 
-  function animateWordGuessRow(rowIndex) {
-    if (motionIsReduced() || typeof Element.prototype.animate !== "function") return;
-    const row = wordGrid.children[rowIndex];
-    if (!row) return;
-    Array.from(row.children).forEach((cell, index) => {
-      const state = cell.dataset.revealState;
-      if (!state) return;
-      const base = getComputedStyle(cell);
-      const baseBackground = base.backgroundColor;
-      const baseColor = base.color;
-      cell.classList.add(state);
-      const target = getComputedStyle(cell);
-      const targetBackground = target.backgroundColor;
-      const targetColor = target.color;
-      cell.classList.remove(state);
-
-      const animation = cell.animate(
-        [
-          { transform: "perspective(600px) rotateX(0deg)", backgroundColor: baseBackground, color: baseColor },
-          { transform: "perspective(600px) rotateX(88deg)", backgroundColor: baseBackground, color: baseColor, offset: 0.49 },
-          { transform: "perspective(600px) rotateX(88deg)", backgroundColor: targetBackground, color: targetColor, offset: 0.5 },
-          { transform: "perspective(600px) rotateX(0deg)", backgroundColor: targetBackground, color: targetColor },
-        ],
-        { duration: 500, delay: index * 105, easing: "ease-in-out", fill: "forwards" },
-      );
-      animation.onfinish = () => {
-        cell.classList.add(state);
-        delete cell.dataset.revealState;
-        animation.cancel();
-      };
-    });
-  }
-
-  function renderWordGame(revealRowIndex = -1) {
+  function createWordGrid() {
+    wordGrid.classList.remove("is-shaking");
     wordGrid.replaceChildren();
-    const greenHints = Array(wordLength).fill("");
-    wordGuesses.forEach((entry) => {
-      entry.states.forEach((state, index) => {
-        if (state === "is-correct") {
-          greenHints[index] = entry.word[index];
-        }
-      });
-    });
-
     for (let rowIndex = 0; rowIndex < 6; rowIndex += 1) {
       const row = document.createElement("div");
       row.className = "word-row";
@@ -296,27 +239,46 @@
         const cell = document.createElement("span");
         cell.className = "word-cell";
         cell.setAttribute("role", "gridcell");
-        if (entry) {
-          cell.textContent = entry.word[column];
-          if (rowIndex === revealRowIndex) {
-            cell.dataset.revealState = entry.states[column];
-            cell.classList.add("is-revealing");
-          } else {
-            cell.classList.add(entry.states[column]);
-          }
-        } else if (rowIndex === wordGuesses.length && !wordFinished) {
-          const typedLetter = wordCurrentGuess[column];
-          const placeholder = wordPlaceholders.checked ? greenHints[column] : "";
-          cell.textContent = typedLetter || placeholder;
-          if (typedLetter) {
-            cell.classList.add("is-typed");
-          } else if (placeholder) {
-            cell.classList.add("is-placeholder");
-          }
-        }
+        cell.style.setProperty("--reveal-delay", `${column * 55}ms`);
+        if (entry) showScoredCell(cell, entry.word[column], entry.states[column]);
         row.append(cell);
       }
       wordGrid.append(row);
+    }
+  }
+
+  function showScoredCell(cell, letter, state) {
+    cell.textContent = letter;
+    cell.className = `word-cell ${state}`;
+    cell.setAttribute("aria-label", `${letter}, ${stateLabels[state]}`);
+  }
+
+  function renderWordGame(revealRowIndex = -1) {
+    const greenHints = Array(wordLength).fill("");
+    wordGuesses.forEach((entry) => {
+      entry.states.forEach((state, index) => {
+        if (state === "is-correct") {
+          greenHints[index] = entry.word[index];
+        }
+      });
+    });
+
+    const activeRowIndex = wordGuesses.length;
+    const entry = wordGuesses[revealRowIndex];
+    if (entry) {
+      Array.from(wordGrid.children[revealRowIndex].children).forEach((cell, column) => {
+        showScoredCell(cell, entry.word[column], entry.states[column]);
+        cell.classList.add("is-revealing");
+      });
+    }
+    if (!wordFinished) {
+      Array.from(wordGrid.children[activeRowIndex].children).forEach((cell, column) => {
+        const typedLetter = wordCurrentGuess[column];
+        const placeholder = !typedLetter && wordPlaceholders.checked ? greenHints[column] : "";
+        cell.textContent = typedLetter || placeholder;
+        cell.classList.toggle("is-typed", Boolean(typedLetter));
+        cell.classList.toggle("is-placeholder", Boolean(placeholder));
+      });
     }
 
     wordKeyboard.querySelectorAll("[data-key]").forEach((button) => {
@@ -330,41 +292,27 @@
     wordPanel.classList.toggle("is-colorblind", wordColorblindHints.checked);
   }
 
-  // Small pulse on the grid when a key is pressed while typing.
-  function pulseWordGrid() {
-    if (wordGrid.hidden) return;
-    if (!motionIsReduced() && typeof wordGrid.animate === "function") {
-      wordGrid.animate(
-        [
-          { transform: "scale(1)" },
-          { transform: "scale(0.996)" },
-          { transform: "scale(1)" },
-        ],
-        { duration: 110, easing: "ease-in-out" },
-      );
-    }
-  }
-
   function handleWordKey(key) {
     if (wordFinished) {
       return;
     }
-    pulseWordGrid();
     if (key === "ENTER") {
       submitWordGuess();
       return;
     }
     if (key === "BACKSPACE") {
+      if (!wordCurrentGuess) return;
       wordCurrentGuess = wordCurrentGuess.slice(0, -1);
     } else {
       const letter = normalizeWordLetter(key, wordLanguage);
-      if (!wordLetterPattern(wordLanguage).test(letter.slice(0, 1)) || wordCurrentGuess.length >= wordLength) {
+      if (letter.length !== 1 || !wordLetterPattern(wordLanguage).test(letter) || wordCurrentGuess.length >= wordLength) {
         return;
       }
       wordCurrentGuess += letter;
     }
 
-    wordStatus.textContent = "Keep going.";
+    wordGrid.classList.remove("is-shaking");
+    updateWordStatus();
     persistWordGame();
     renderWordGame();
   }
@@ -456,8 +404,9 @@
           button.addEventListener("click", () => {
             wordArchiveDialog.close();
             wordPastToggle.setAttribute("aria-expanded", "false");
-            loadWordGame({ mode: "past", dateKey, language, length });
-            wordPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            loadWordGame({ mode: dateKey === today ? "daily" : "past", dateKey, language, length });
+            wordPanel.focus({ preventScroll: true });
+            wordPanel.scrollIntoView({ block: "nearest" });
           });
           choices.append(button);
         });
@@ -470,45 +419,43 @@
   wordKeyboard.addEventListener("click", (event) => {
     const button = event.target.closest("[data-key]");
     if (button && !button.disabled) {
+      if (event.detail > 0) wordPanel.focus({ preventScroll: true });
       handleWordKey(button.dataset.key);
     }
   });
 
-  document.addEventListener("keydown", (event) => {
+  wordPanel.addEventListener("keydown", (event) => {
     if (
-      wordPanel.hidden ||
+      wordFinished ||
       wordStatsDialog.open ||
       wordArchiveDialog.open ||
-      !wordOptions.hidden ||
+      event.isComposing ||
       event.altKey ||
       event.ctrlKey ||
       event.metaKey
     ) {
       return;
     }
-    if (
-      event.target instanceof Element &&
-      event.target.closest("button, input, select, textarea, [contenteditable='true']")
-    ) {
+    const control = event.target.closest("button, input, select");
+    if (control && !control.matches(".word-key")) {
       return;
     }
     if (event.key === "Enter") {
+      if (control) return;
       event.preventDefault();
-      handleWordKey("ENTER");
+      if (!event.repeat) handleWordKey("ENTER");
     } else if (event.key === "Backspace") {
       event.preventDefault();
       handleWordKey("BACKSPACE");
-    } else if (/^[a-zа-яё]$/i.test(event.key)) {
-      handleWordKey(normalizeWordLetter(event.key, wordLanguage));
+    } else if (event.key.length === 1 && wordLetterPattern(wordLanguage).test(normalizeWordLetter(event.key, wordLanguage))) {
+      event.preventDefault();
+      if (!event.repeat) handleWordKey(event.key);
     }
   });
 
   wordModeSelect.addEventListener("change", () => {
-    const nextMode = wordModeSelect.value;
-    loadWordGame({
-      mode: nextMode,
-      forceNew: nextMode === "infinite" && wordMode !== "infinite",
-    });
+    loadWordGame({ mode: wordModeSelect.value });
+    wordPanel.focus({ preventScroll: true });
   });
 
   wordLengthSelect.addEventListener("change", () => {
@@ -516,8 +463,8 @@
       mode: wordMode,
       dateKey: wordDateKey,
       length: Number(wordLengthSelect.value),
-      forceNew: wordMode === "infinite",
     });
+    wordPanel.focus({ preventScroll: true });
   });
 
   wordLanguageSelect.addEventListener("change", () => {
@@ -527,8 +474,8 @@
       mode: wordMode,
       dateKey: wordDateKey,
       language: wordLanguage,
-      forceNew: wordMode === "infinite",
     });
+    wordPanel.focus({ preventScroll: true });
   });
 
   wordPastToggle.addEventListener("click", () => {
@@ -542,8 +489,13 @@
     wordPastToggle.setAttribute("aria-expanded", "false");
   });
 
-  document.getElementById("word-new-game").addEventListener("click", () => {
-    loadWordGame({ mode: "infinite", forceNew: true });
+  wordNewGame.addEventListener("click", () => {
+    if (wordMode === "past") {
+      loadWordGame({ mode: "past", dateKey: wordDateKey, forceNew: true });
+    } else {
+      loadWordGame({ mode: "infinite", forceNew: true });
+    }
+    wordPanel.focus({ preventScroll: true });
   });
 
   wordOptionsToggle.addEventListener("click", () => {
@@ -607,6 +559,5 @@
     }
   });
 
-  createWordKeyboard();
   loadWordGame({ language: wordLanguage });
 })();

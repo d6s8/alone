@@ -65,7 +65,7 @@
               target="_blank"
               rel="noreferrer"
             >
-              <span class="project-title">MisaAnon-TG.BOT <span aria-hidden="true">↗</span></span>
+              <span class="project-title">MisaAnon<span aria-hidden="true">↗</span></span>
               <p>A Telegram bot project, built with Python.</p>
               <span class="tag-row"><span>python</span><span>telegram</span><span>bot</span></span>
             </a>
@@ -92,7 +92,7 @@
               <h2 id="stack-title"><span aria-hidden="true">##</span> skills </h2>
             </div>
             <p class="section-copy">
-              I make things with code, collect little ideas, and try to leave room for curiosity.
+              I wish i know more.
             </p>
             <div class="skills-list" aria-label="Technology stack">
               <span><i aria-hidden="true"></i>typescript</span>
@@ -112,14 +112,13 @@
               <div class="track-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             </div>
             <div class="track-progress" aria-hidden="true"></div>
-            <div class="track-footer"><span>♪ &nbsp; waiting for music</span><span>coming soon</span></div>
+            <div class="track-footer"><span>waiting for music</span><span>coming soon</span></div>
           </section>
         </section>
 
         <section class="section-block" aria-labelledby="games-title">
           <div class="section-heading">
             <h2 id="games-title"><span aria-hidden="true">##</span> minigames</h2>
-            <span class="section-count">pick your distraction</span>
           </div>
           <p class="section-copy game-section-copy">
             Why not? Anyway there's nothing to do here.. Enjoy!
@@ -283,6 +282,7 @@
                 <select id="word-mode">
                   <option value="daily">daily</option>
                   <option value="infinite">infinite</option>
+                  <option value="past" disabled>archive</option>
                 </select>
               </label>
               <button type="button" class="small-button" id="word-past-toggle" aria-expanded="false">past</button>
@@ -378,11 +378,13 @@
             </div>
             <div class="typing-board">
               <div class="typing-surface">
-                <div class="tt-line" id="tt-target"></div>
-                <textarea id="tt-input" class="typing-input" rows="3" aria-label="Type the text shown" aria-describedby="tt-target" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+                <div class="tt-line" id="tt-target" aria-hidden="true"></div>
+                <p class="sr-only" id="tt-prompt"></p>
+                <textarea id="tt-input" class="typing-input" rows="1" aria-label="Type the text shown" aria-describedby="tt-prompt" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" inputmode="text" enterkeyhint="done"></textarea>
               </div>
-              <p class="typing-hint">click the text or press tab to start typing</p>
-              <p class="game-status typing-status" id="tt-status" aria-live="polite"></p>
+              <p class="typing-hint">Focus the text to start. Space moves to the next word.</p>
+              <p class="game-status typing-status" id="tt-status"></p>
+              <p class="sr-only" id="tt-announcement" role="status"></p>
               <div class="typing-stats" id="tt-stats"></div>
             </div>
             <div class="typing-side">

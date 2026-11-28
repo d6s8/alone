@@ -1,4 +1,4 @@
-/* Typing test (monkeytype-like) styles */
+/* Typing test styles */
 
 .typing-art {
   display: grid;
@@ -66,40 +66,54 @@
 .tt-line {
   display: flex;
   flex-wrap: wrap;
+  align-content: center;
   font-family: var(--mono);
   font-size: clamp(19px, 2.8vw, 27px);
   font-weight: 500;
   line-height: 1.65;
-  color: var(--text);
+  color: var(--muted);
   min-height: 2.4em;
+  font-variant-ligatures: none;
 }
 
-.tt-char {
-  display: inline-block;
+.tt-word {
   white-space: pre;
 }
 
+.tt-char {
+  position: relative;
+}
+
 .tt-char.is-correct {
-  color: #e7e5df;
+  color: var(--text);
 }
 
-.tt-char.is-error {
-  color: #d64b4b;
+.tt-char.is-error,
+.tt-extra {
+  color: #f08383;
   text-decoration: underline wavy;
+  text-underline-offset: 0.18em;
 }
 
-.tt-char.is-rest {
-  color: #777a84;
-  font-weight: 500;
+.tt-char.is-missed {
+  color: #dfae7b;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
 }
 
-.tt-cursor {
-  display: inline-block;
-  width: 0;
-  height: 1.1em;
-  align-self: center;
-  border-left: 2px solid var(--orange);
-  animation: tt-cursor-blink 1s steps(1) infinite;
+.typing-surface:focus-within .tt-char.is-caret::before {
+  position: absolute;
+  inset: 0.12em auto 0.08em -1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--orange);
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .typing-surface:focus-within .tt-char.is-caret::before {
+    animation: tt-cursor-blink 1.15s steps(1) infinite;
+  }
 }
 
 @keyframes tt-cursor-blink {
@@ -115,19 +129,16 @@
   height: 100%;
   min-width: 0;
   margin: 0;
-  opacity: 0.01;
+  opacity: 0;
   resize: none;
   cursor: text;
+  font-size: 16px;
 }
 
 .typing-hint {
   margin: 0;
   color: var(--muted);
   font-size: 10px;
-}
-
-.typing-board:has(.typing-input:focus) .typing-hint {
-  opacity: 0.5;
 }
 
 .typing-stats {

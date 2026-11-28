@@ -23,18 +23,19 @@
     return Math.round((chars / 5) / (seconds / 60));
   }
 
-  function computeAccuracy(typed, target) {
-    const limit = Math.min(typed.length, target.length);
+  function countCorrectCharacters(typed, targetWords) {
+    const typedWords = typed.split(" ").slice(0, targetWords.length);
     let correct = 0;
-    for (let i = 0; i < limit; i++) {
-      if (typed[i] === target[i]) correct += 1;
-    }
-    return typed.length ? Math.round((correct / typed.length) * 100) : 100;
+    typedWords.forEach((word, index) => {
+      const target = targetWords[index];
+      const letters = Array.from(word);
+      letters.forEach((letter, position) => {
+        if (target[position] === letter) correct += 1;
+      });
+      if (index < typedWords.length - 1 && letters.length === target.length) correct += 1;
+    });
+    return correct;
   }
 
-  function elapsedSeconds(startedAt) {
-    return Math.max(0, (Date.now() - startedAt) / 1000);
-  }
-
-  window.TypingMechanics = { generateText, computeWpm, computeAccuracy, elapsedSeconds };
+  window.TypingMechanics = { generateText, computeWpm, countCorrectCharacters };
 })();

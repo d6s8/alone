@@ -1,47 +1,5 @@
 /* Wordle game styles */
 
-.word-grid {
-  width: max-content;
-  display: grid;
-  grid-template-columns: repeat(5, 40px);
-  gap: 5px;
-  margin: 20px auto 15px;
-}
-
-.word-cell {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  color: var(--text);
-  font-weight: 700;
-}
-
-.word-cell.is-correct {
-  border-color: #668d61;
-  background: #456343;
-}
-
-.word-cell.is-present {
-  border-color: #aa8550;
-  background: #715737;
-}
-
-.word-cell.is-absent {
-  border-color: #484642;
-  background: #353330;
-  color: #aaa59c;
-}
-
-.word-form {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-
-.word-form input,
 .guestbook-form input,
 .guestbook-form textarea {
   width: 100%;
@@ -51,11 +9,6 @@
   border-radius: 4px;
   background: #171615;
   color: var(--text);
-}
-
-.word-form input {
-  max-width: 210px;
-  text-transform: uppercase;
 }
 
 @media (max-width: 420px) {
@@ -127,19 +80,6 @@
 
   .small-button {
     padding: 5px 7px;
-  }
-
-  .word-grid {
-    grid-template-columns: repeat(5, 36px);
-  }
-
-  .word-cell {
-    width: 36px;
-    height: 36px;
-  }
-
-  .word-form input {
-    max-width: 160px;
   }
 
   .support-grid,
@@ -218,32 +158,32 @@
 }
 
 .word-grid {
-  width: max-content;
+  width: min(100%, var(--word-grid-width, 236px));
   margin: 8px auto 4px;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
 .word-row {
   display: grid;
-  grid-template-columns: repeat(var(--word-length, 5), var(--word-cell-size, 42px));
+  grid-template-columns: repeat(var(--word-length, 5), minmax(0, 1fr));
   gap: 4px;
 }
 
 .word-cell {
-  width: var(--word-cell-size, 42px);
-  height: var(--word-cell-size, 42px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
   border: 1px solid rgba(231, 229, 223, 0.19);
   border-radius: 4px;
   background: #252831;
   font-size: 17px;
-  transition: background-color 140ms ease, transform 140ms ease;
 }
 
 .word-cell.is-typed {
   border-color: rgba(231, 229, 223, 0.55);
-  transform: scale(1.025);
 }
 
 .word-cell.is-placeholder {
@@ -301,7 +241,7 @@
 
 .word-key {
   min-width: 0;
-  min-height: 38px;
+  min-height: 44px;
   flex: 1;
   padding: 4px 2px;
   border: 1px solid var(--line);
@@ -309,6 +249,7 @@
   background: #30333b;
   color: var(--text);
   cursor: pointer;
+  touch-action: manipulation;
   font-size: 11px;
   font-weight: 700;
 }
@@ -324,6 +265,10 @@
 
 .word-key:disabled {
   cursor: default;
+}
+
+.word-key:active:not(:disabled) {
+  filter: brightness(1.22);
 }
 
 .word-options {
@@ -344,8 +289,27 @@
   justify-self: start;
 }
 
-.word-grid.is-shaking {
-  animation: word-shake 220ms ease-in-out;
+@media (prefers-reduced-motion: no-preference) {
+  .word-grid.is-shaking {
+    animation: word-shake 220ms ease-in-out;
+  }
+
+  .word-cell.is-revealing {
+    animation: word-reveal 290ms var(--reveal-delay) ease-in-out backwards;
+  }
+}
+
+@keyframes word-reveal {
+  from {
+    background: #252831;
+    border-color: rgba(231, 229, 223, 0.55);
+  }
+  44% {
+    transform: perspective(400px) rotateX(-83deg);
+  }
+  to {
+    transform: perspective(400px) rotateX(0);
+  }
 }
 
 @keyframes word-shake {
@@ -416,6 +380,24 @@
 .word-archive-choice.is-played {
   border-color: rgba(138, 200, 181, 0.55);
   color: var(--green);
+}
+
+@media (max-width: 480px) {
+  .word-key-row {
+    gap: 3px;
+  }
+
+  .word-key {
+    padding-inline: 0;
+  }
+
+  .word-archive-day {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .word-archive-choice {
+    min-height: 34px;
+  }
 }
 
 .dialog-heading {
