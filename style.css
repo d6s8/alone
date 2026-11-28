@@ -196,6 +196,7 @@ button {
   width: 83%;
   aspect-ratio: 1;
   object-fit: cover;
+  transform: scaleX(-1);
   border: 3px solid #302822;
   border-radius: 50%;
   background: #080808;
