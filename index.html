@@ -15,20 +15,20 @@
     <script src="tools/ui.js?v=1" defer></script>
   </head>
   <body>
-    <div class="site-shell">
+    <div class="site-shell" id="top">
       <header class="topbar">
         <a class="wordmark" href="#top" aria-label="alone, back to top">alone<span>★</span></a>
         <span class="topbar-note">Idk. I was bored :D</span>
         <span class="availability"><i aria-hidden="true"></i>online</span>
       </header>
 
-      <main id="top">
-        <section class="hero panel" aria-labelledby="hero-title">
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
           <div class="hero-copy">
             <p class="eyebrow"><span aria-hidden="true">##</span> welcome!</p>
             <h1 id="hero-title">alone<span>.</span></h1>
             <p class="hero-bio">
-              люблю любимую <span aria-hidden="true">♥</span> <br />
+              люблю любимую <span aria-hidden="true">♥</span>
             </p>
             <div class="hero-tags" aria-label="A few things about me">
               <span>coding</span>
@@ -36,11 +36,14 @@
               <span>music</span>
             </div>
           </div>
-          <img class="hero-avatar" src="assets/images/avatar.jpg" alt="Profile illustration" />
-          <div class="hero-foot">
-            <span> ^_^ </span>
-            <a href="#projects">scroll to explore <span aria-hidden="true">↓</span></a>
+          <div class="hero-portrait">
+            <img class="hero-avatar" src="assets/images/avatar.jpg" alt="Profile illustration" />
           </div>
+          <nav class="hero-nav" aria-label="Explore the site">
+            <a href="#projects">projects <span aria-hidden="true">↓</span></a>
+            <a href="#stack">stack <span aria-hidden="true">↓</span></a>
+            <a href="#minigames">minigames <span aria-hidden="true">↓</span></a>
+          </nav>
         </section>
 
         <section class="section-block" id="projects" aria-labelledby="projects-title">
@@ -86,7 +89,7 @@
           </a>
         </section>
 
-        <section class="section-block split-section" aria-labelledby="stack-title">
+        <section class="section-block split-section" id="stack" aria-labelledby="stack-title">
           <div class="skills-panel">
             <div class="section-heading">
               <h2 id="stack-title"><span aria-hidden="true">##</span> stack</h2>
@@ -116,7 +119,7 @@
           </section>
         </section>
 
-        <section class="section-block" aria-labelledby="games-title">
+        <section class="section-block" id="minigames" aria-labelledby="games-title">
           <div class="section-heading">
             <h2 id="games-title"><span aria-hidden="true">##</span> minigames</h2>
           </div>

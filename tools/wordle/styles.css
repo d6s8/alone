@@ -9,40 +9,6 @@
     width: min(100% - 22px, 540px);
   }
 
-  .topbar-note {
-    max-width: 112px;
-  }
-
-  .availability {
-    gap: 5px;
-    font-size: 8px;
-  }
-
-  .hero {
-    grid-template-columns: minmax(0, 1fr) 72px;
-    gap: 8px;
-    padding-right: 14px;
-    padding-left: 14px;
-  }
-
-  .hero-avatar {
-    width: 68px;
-    height: 68px;
-  }
-
-  .hero-tags {
-    gap: 5px;
-  }
-
-  .hero-tags span {
-    font-size: 8px;
-  }
-
-  .hero-foot {
-    right: 14px;
-    left: 14px;
-  }
-
   .section-heading {
     align-items: flex-start;
   }

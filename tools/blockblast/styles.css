@@ -160,39 +160,6 @@
     width: min(100% - 28px, 540px);
   }
 
-  .topbar {
-    min-height: 60px;
-    gap: 10px;
-    font-size: 9px;
-  }
-
-  .hero {
-    min-height: 0;
-    margin-top: 16px;
-    margin-bottom: 38px;
-    padding: 24px 20px 54px;
-    grid-template-columns: minmax(0, 1fr) 94px;
-    gap: 14px;
-  }
-
-  .hero-avatar {
-    width: 90px;
-    height: 90px;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.6rem, 11vw, 4rem);
-  }
-
-  .hero-bio {
-    font-size: 11px;
-  }
-
-  .hero-foot {
-    right: 20px;
-    left: 20px;
-  }
-
   .section-block {
     margin-bottom: 40px;
   }
