@@ -360,28 +360,26 @@ button {
   border-radius: 6px;
   background-color: var(--surface);
   background-image: linear-gradient(110deg, color-mix(in srgb, var(--skill-accent) 11%, var(--surface)), var(--surface) 75%);
+  background-position: right;
+  background-size: 140% 100%;
   color: var(--text);
   font-size: 11px;
+  transition: border-color 180ms ease, background-position 220ms ease, transform 180ms ease;
 }
 
-.skills-list i {
+.skill-mark {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  height: 22px;
+  flex: 0 0 26px;
   border-radius: 5px;
   color: var(--skill-accent);
   border: 1px solid color-mix(in srgb, currentColor 37%, transparent);
   background: color-mix(in srgb, currentColor 12%, transparent);
-}
-
-.skills-list i::before {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  content: "";
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 180ms ease;
 }
 
 .skills-list li:nth-child(2) { --skill-accent: var(--orange); }
@@ -758,6 +756,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 5px;
   background: var(--surface);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
 .support-icon {
@@ -784,16 +783,68 @@ button {
   background: var(--surface);
   color: #d3cdc4;
   font-size: 14px;
-  transition: border-color 140ms ease, color 140ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
-.contact-grid a:hover {
-  border-color: rgba(134, 187, 209, 0.35);
-  color: var(--blue);
+.contact-grid a:focus-visible {
+  background: var(--surface-raised);
+  color: var(--text);
 }
 
 .contact-grid a span {
   color: var(--muted);
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.contact-grid a:focus-visible span {
+  color: var(--orange);
+}
+
+@media (hover: hover) {
+  .skills-list li:hover,
+  .support-card:hover,
+  .contact-grid a:hover {
+    border-color: rgba(232, 173, 118, 0.46);
+  }
+
+  .skills-list li:hover .skill-mark {
+    background-color: color-mix(in srgb, currentColor 23%, transparent);
+  }
+
+  .support-card:hover,
+  .contact-grid a:hover {
+    background-color: var(--surface-raised);
+  }
+
+  .contact-grid a:hover {
+    color: var(--text);
+  }
+
+  .contact-grid a:hover span {
+    color: var(--orange);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-grid a:focus-visible span {
+    transform: translate(2px, -2px);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .skills-list li:hover,
+  .support-card:hover,
+  .contact-grid a:hover {
+    transform: translateY(-2px);
+  }
+
+  .skills-list li:hover {
+    background-position: left;
+  }
+
+  .contact-grid a:hover span {
+    transform: translate(2px, -2px);
+  }
 }
 
 .site-footer {
