@@ -1,4 +1,5 @@
-"use strict";// Build the date explicitly so the visible format never depends on browser locale.
+"use strict";
+// Build the date explicitly so the visible format never depends on browser locale.
 window.formatDateDDMMYY = (date) => {
   const day = String(date.getDate()).padStart(2, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -34,10 +35,10 @@ function escapeWallText(text) {
 
 function formatWallText(text) {
   return escapeWallText(text)
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/__(.+?)__/g, "<u>$1</u>")
-    .replace(/~~(.+?)~~/g, "<s>$1</s>")
-    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+    .replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/__([\s\S]+?)__/g, "<u>$1</u>")
+    .replace(/~~([\s\S]+?)~~/g, "<s>$1</s>")
+    .replace(/\*([\s\S]+?)\*/g, "<em>$1</em>");
 }
 
 function applyFormatting(formatName) {
@@ -56,16 +57,21 @@ function applyFormatting(formatName) {
     const inner = value.slice(start, end);
     guestbookMessage.setRangeText(inner, start - openMarker.length, end + closeMarker.length, "select");
   } else {
+    if (value.length + openMarker.length + closeMarker.length > guestbookMessage.maxLength) {
+      guestbookStatus.textContent = "Formatting counts toward the 240-character limit.";
+      return;
+    }
     const selected = value.slice(start, end);
-    const replacement = selected === ""
-      ? openMarker + closeMarker
-      : openMarker + selected + closeMarker;
-    guestbookMessage.setRangeText(replacement, start, end, "end");
+    guestbookMessage.setRangeText(openMarker + selected + closeMarker, start, end, "end");
+    guestbookMessage.setSelectionRange(start + openMarker.length, end + openMarker.length);
   }
   guestbookMessage.focus();
 }
 
 guestbookForm.querySelectorAll("[data-format]").forEach((button) => {
+  button.addEventListener("mousedown", (event) => {
+    if (document.activeElement === guestbookMessage) event.preventDefault();
+  });
   button.addEventListener("click", () => {
     applyFormatting(button.dataset.format);
     if (guestbookStatus.textContent.startsWith("Saved")) {
@@ -93,7 +99,6 @@ function readLocalGuestbookEntries() {
 
   return entries.filter((entry) =>
     entry &&
-    typeof entry.name === "string" &&
     typeof entry.message === "string" &&
     typeof entry.createdAt === "string"
   ).slice(0, 20);
@@ -114,9 +119,6 @@ function renderGuestbookEntries(entries, emptyMessage) {
     const article = document.createElement("article");
     article.className = "wall-entry";
 
-    const heading = document.createElement("header");
-    const author = document.createElement("strong");
-    author.textContent = entry.name || "anonymous";
     const date = document.createElement("time");
     const createdAt = entry.created_at || entry.createdAt;
     const parsedDate = new Date(createdAt);
@@ -124,11 +126,9 @@ function renderGuestbookEntries(entries, emptyMessage) {
     date.textContent = Number.isNaN(parsedDate.getTime())
       ? "saved locally"
       : window.formatDateDDMMYY(parsedDate);
-    heading.append(author, date);
-
     const message = document.createElement("p");
     message.innerHTML = formatWallText(entry.message);
-    article.append(heading, message);
+    article.append(message, date);
     wallList.append(article);
   });
 }
@@ -221,7 +221,6 @@ guestbookForm.addEventListener("submit", async (event) => {
   }
 
   const formData = new FormData(guestbookForm);
-  const name = Array.from(String(formData.get("name") || "").trim()).slice(0, 24).join("") || "anonymous";
   const message = String(formData.get("message") || "").trim();
 
   if (!message || Array.from(message).length > 240) {
@@ -232,7 +231,7 @@ guestbookForm.addEventListener("submit", async (event) => {
   if (guestbookMode === "local") {
     try {
       const entries = readLocalGuestbookEntries();
-      entries.unshift({ name, message, createdAt: new Date().toISOString() });
+      entries.unshift({ message, createdAt: new Date().toISOString() });
       window.localStorage.setItem(guestbookKey, JSON.stringify(entries.slice(0, 20)));
       guestbookForm.reset();
       guestbookStatus.textContent = "Saved only in this browser.";
@@ -251,7 +250,7 @@ guestbookForm.addEventListener("submit", async (event) => {
         Accept: "application/json",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ name, message }),
+      body: JSON.stringify({ message }),
     });
     const result = await response.json();
     if (!response.ok) {

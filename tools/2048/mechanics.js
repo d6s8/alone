@@ -102,7 +102,7 @@
   }
 
   function hasWin(grid, target) {
-    return grid.some((row) => row.some((value) => value === target));
+    return grid.some((row) => row.some((value) => value >= target));
   }
 
   window.Game2048Mechanics = {

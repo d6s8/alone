@@ -1,16 +1,5 @@
 /* Wordle game styles */
 
-.guestbook-form input,
-.guestbook-form textarea {
-  width: 100%;
-  min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: #171615;
-  color: var(--text);
-}
-
 @media (max-width: 420px) {
   body {
     font-size: 12px;

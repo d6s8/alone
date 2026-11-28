@@ -3,8 +3,8 @@
 (() => {
   const {
     wordAnswerList, dailyWordFor, createWordStorageKey, wordStatsStorageKey, readWordStats,
-    wordSaveIsValid, wordDayNumber, scoreWordGuess, wordLetterPattern, normalizeWordLetter,
-    validWordSets, wordFirstPuzzleDate,
+    wordSaveIsValid, wordDayNumber, scoreWordGuess, wordGuessIsValid, wordLetterPattern, normalizeWordLetter,
+    wordFirstPuzzleDate,
   } = window.WordleMechanics;
 
   const wordModeSelect = document.getElementById("word-mode");
@@ -202,8 +202,8 @@
       wordStatus.textContent = `Enter a ${wordLength}-letter word.`;
       return;
     }
-    if (!validWordSets[wordLanguage].has(wordCurrentGuess)) {
-      wordStatus.textContent = "That word is not in the accepted list.";
+    if (!wordGuessIsValid(wordCurrentGuess, wordLanguage)) {
+      wordStatus.textContent = "That word is not in the dictionary.";
       wordGrid.classList.remove("is-shaking");
       void wordGrid.offsetWidth;
       wordGrid.classList.add("is-shaking");

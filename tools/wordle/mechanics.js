@@ -163,11 +163,6 @@
     7: "АВТОРКА БОЛЬШОЙ ВАРИАНТ ВЕДУЩИЙ ДЕВОЧКА ДОБРОТА ДОРОЖКА ЗАДАНИЕ ЗАПИСКА ЗНАЧНЫЙ ИСТОРИЯ КАРТИНА КОМНАТА КОНЦЕРТ КРАСОТА МАЛЬЧИК ПОДАРОК ПРИРОДА РАБОЧИЙ РАДОСТЬ РУБАШКА РУССКИЙ СВОБОДА СТОРОНА СТУДЕНТ ТЕЛЕФОН УЧИТЕЛЬ ЧЕЛОВЕК".split(" "),
   };
   const wordAnswersByLanguage = { en: wordAnswers, ru: russianWordAnswers };
-  const extraWordGuesses = {
-    en: "ADIEU AISLE ALOFT AMEND AMISS BEARD BLUSH BRAVE CIGAR CLIMB CLOTH CRISP DRAIN DRIER EAGER EAGLE ELBOW FANCY FERRY FLAME GHOST GRAIN GRAPE HASTY HUMOR JUICE KNIFE LEMON LIVER LOVER LUNCH MANGO MERRY MOTOR OCEAN OLIVE PAUSE PEACH PHONE PIECE PIZZA PLACE PLUCK PRAYER PRONE PUPIL REACT ROBOT SCARY SHOUT SNAKE SOLAR STARE STEAK STORM STRAW SWEAR TIGER TITLE TRACE TROOP VAPOR WATCH WHEAT".split(" "),
-    ru: "АВТОР АДРЕС БАНАН БАНКА БЕЛЫЙ БЕРЕГ БИЛЕТ БОЧКА БРАТЬ БУКВА ВЕТЕР ВЗГЛЯД ВОЙНА ВОКРУГ ВОРОТА ВОСХОД ВСТРЕЧА ВЫСОТА ГЛАЗА ГОЛОС ГОЛУБЬ ГОРА ГРУППА ДАВНО ДАВАТЬ ДАЖЕ ДЕТАЛЬ ДИВАН ДОБРО ДОЛГО ДОМЫ ДОЧКА ДРУЗЬЯ ЕДИНЫЙ ЖАРА ЗВЕРЬ ЗНАКИ ИМЕННО КАПЛЯ КАРТА КОФЕЙ КРАСНЫЙ КРЕСТ ЛАСТИК ЛЕГКО ЛИНИЯ ЛИСТЬЯ МАЛЫШ МЕСТО МИНУТА МОЛЧАТ НАДЕЖДА НАПИШИ НЕБО НИЗКО НОВЫЙ ОБЕД ОБЩИЙ ОДЕЖДА ОТВЕТ ПАЛЕЦ ПАРОЛЬ ПАУЗА ПЕЧАТЬ ПИСАТЬ ПЛАТЬЕ ПЛЕЧО ПЛОЩАДЬ ПОВОД ПОЗЖЕ ПОКОЙ ПОМНИ ПОРОГ ПОСЛЕ ПОТОМ ПРАВО ПРАЗДНИК ПРИНЦ ПРИХОД ПУСТО РАНЬШЕ РАСТИ РЕБРО РИСУНКИ РОССИЯ РЯДОМ САЛАТ САПОГ СДЕЛАТЬ СЕМЬЯ СЕСТРА СИДЕТЬ СИНИЙ СКАЗКА СКОЛЬКО СЛЕДЫ СЛУЧАЙ СМЕЛЫЙ СМЕРТЬ СМОТРЕТЬ СНЕГ СОВЕТ СОБАКА СОБРАТЬ СОСЕД СПОКОЙНО СТАРЫЙ СТИРАТЬ СУББОТА СУДЬБА ТАРЕЛКА ТИХИЙ ТРАВА ТРЕВОГА УГОЛ УЖИН УЛИЦА УМНЫЙ УСПЕХ УХОДИТЬ ФОНАРЬ ХОРОШИЙ ЦВЕТОК ЧАСТО ЧИСТЫЙ ЧУДО ШУТКА ЭТАЖ ЯБЛОКО".split(" "),
-  };
-
   Object.entries(wordAnswersByLanguage).forEach(([language, answers]) => {
     Object.entries(answers).forEach(([length, words]) => {
       const invalidWords = words.filter((word) => word.length !== Number(length));
@@ -179,85 +174,6 @@
     });
   });
 
-  const commonWordGuesses = {
-    en: [
-      "ACID ACRE ARCH ATOM BAKE BARK BEAN BEND BITE BOLT BOND BOWL BULB CALF CANE CART CLAY CLUE",
-      "DECK DEER DICE DOME DRUM DUNE ECHO ENVY FERN FOLD FORK FUEL FUSE GLOW HARE HAZE HERB HIVE",
-      "JAZZ LAMB LAMP LAWN LEAF LENS LIME LION MAZE MELT MINT MOTH OVEN PALM PEAR PINE POND PONY",
-      "REEF ROOF ROPE RUBY RUST SAGE SEAL SILK SOIL SWAN SWIM TAME TENT TILE TWIN VASE VINE WOLF",
-      "ACORN ADOBE AGILE ALIBI ALLEY AMBER AMPLE ANKLE ANVIL AROMA ATLAS BASIL BEAST BERRY BIRCH",
-      "BLADE BLAZE BLINK BLISS BOOTH BRACE BRAKE BRASS BROOM BRUSH CAMEL CANOE CHALK CHARM CHESS",
-      "CHILL CHIME CIDER CLASH CLIFF CLOAK CLONE CLOVE CLOWN COBRA COMET CORAL COUCH COUGH CRUSH",
-      "DAISY DENIM DOUGH DWARF ELITE EMBER ETHIC FABLE FENCE FEVER FLUTE FORGE FROST GENRE GLOVE",
-      "HOBBY HUMID IVORY JELLY KAYAK KIOSK KOALA LATTE LEMUR LILAC MAPLE MELON MINTY MOOSE MOTIF",
-      "NINJA OASIS ONION OPERA ORBIT OTTER PANDA PEARL PIANO PIXEL PLUME RAVEN RHYME ROBIN SYRUP",
-      "ANCHOR BANANA BASKET BOTTLE BUBBLE BUTTON CANDLE CANYON CARPET CARROT CASTLE CHERRY",
-      "COOKIE COTTON DRAGON FALCON FROZEN GARAGE GINGER GUITAR HAMMER JACKET KETTLE KITTEN",
-      "LAPTOP MARBLE MONKEY NAPKIN PARROT PENCIL PICNIC POTATO PUZZLE RABBIT ROCKET SALMON",
-      "SPIDER SPONGE STRIPE TOMATO TURTLE VELVET VIOLET WALNUT WILLOW WIZARD ZIPPER",
-      "ACROBAT ALGEBRA ATHLETE BICYCLE BISCUIT BLANKET BLOSSOM BONFIRE BROWSER CABINET CARAVAN",
-      "CHICKEN CHIMNEY COCONUT COMPASS CRICKET CUSTARD DIAMOND DOLPHIN EMERALD FEATHER GALLERY",
-      "GIRAFFE GLACIER HAMSTER HOLIDAY ICEBERG LANTERN LEOPARD LETTUCE LOBSTER MUSTARD NOODLES",
-      "OCTOPUS ORCHARD PANCAKE PENGUIN PERFUME PHYSICS POPCORN PUMPKIN RAINBOW REPTILE SPARROW",
-      "SPINACH SUNRISE TERRACE TRUMPET VANILLA VOLCANO WAFFLES WHISTLE WHISPER WRINKLE",
-    ].join(" ").split(" "),
-    ru: [
-      "АИСТ АЛОЭ АРКА АТОМ БАЗА БАНК БАРС БИНТ БЛИН БЛОК БОБР БОКС БОЛЬ БОРТ БРАК БРАТ БРЕД",
-      "ВАЗА ВАТА ВЕКО ВИЗА ВИНА ВИНО ВИНТ ВКУС ВОИН ВОЛК ВОЛЯ ВОСК ВРАГ ВРАЧ ВХОД ГЕРБ ГИМН",
-      "ГЛАЗ ГНЕВ ГНОМ ГРАФ ГРАЧ ГРИБ ГРИМ ГРОМ ГРУЗ ГУБА ГУСЬ ДАМА ДАНЬ ДАТА ДАЧА ДЖАЗ ДИСК",
-      "ДИТЯ ДОЛГ ДОЛЯ ДРОН ДЫРА ЕЛКА ЕНОТ ЖАНР ЖЕЗЛ ЖЕЛЕ ЖЕНА ЖЕСТ ЗАЕМ ЗАРЯ ЗВОН ЗВУК",
-      "ЗЛАК ЗМЕЙ ЗНАК ЗНОЙ ЗОНА ЗУБР ИГЛА ИЗБА ИКРА ИРИС ИТОГ ИЮЛЬ ИЮНЬ КАДР КАША КВАС КЕДР",
-      "КЕКС КИНО КЛАД КЛАН КЛЕЙ КЛЕН КЛИК КЛЮВ КЛЮЧ КНУТ КОВШ КОЖА КОЗА КОНЬ КОРА КОРМ КОСА",
-      "КОФЕ КРАБ КРАН КРОТ КРУГ КУРС КУСТ ЛАВА ЛАПА ЛЕНЬ ЛИГА ЛИРА ЛИФТ ЛИЦО ЛОЖЬ ЛОЗА ЛОСЬ",
-      "ЛУЖА ЛУПА ЛЫЖИ ЛЮДИ ЛЮКС МАЗЬ МАЯК МЕДЬ МЕРА МИНА МОДА МОЗГ МОЛЬ МОПС МОРЖ МОРС МОСТ",
-      "МОЩЬ МРАК МУЗА МУКА МЫЛО МЫШЬ МЯТА МЯСО НИТЬ ОВАЛ ОЧАГ ПАУК ПЕЧЬ ПИОН ПЛАЩ ПЛОВ ПРУД",
-      "ПУЛЬ РАМА РИТМ РОЗА РОЩА РЫБА СЛОН СНЕГ СОВА СОЛЬ СОУС СУХО ТЕСТ ТИГР ТРОН ФАРА",
-      "ФЛАГ ФЛОТ ХЛЕБ ХЛОР ХОРЬ ЦИРК ЧАША ЧИЖИ ЧУДО ШАРФ ШТАБ ЩУКА ЯЗЫК",
-      "АКУЛА АЛМАЗ АНГЕЛ АРЕНА БАГАЖ БАЛЕТ БАЛКА БАШНЯ БЕЛКА БЕТОН БИЗОН БИРЖА БЛЮДО БОБЕР",
-      "БОКАЛ БОНУС БОРЕЦ БРЕВНО БРОНЯ БРОШЬ БРЮКИ БУКЕТ БУЛКА ВАГОН ВАННА ВАФЛИ ВЕДРО ВЕНОК",
-      "ВЕСЛО ВЕТКА ВЗЛЕТ ВИЗИТ ВИЛКА ВИРУС ВКЛАД ВОЛНА ВОЛОС ВОЛЬТ ВОРОН ВРЕМЯ ВЫДРА ВЫХОД",
-      "ГАРАЖ ГЕЛИЙ ГЕНИЙ ГИЕНА ГЛИНА ГОЛОД ГОНКА ГОСТЬ ГРАНЬ ГРУША ГРЯЗЬ ГУБКА ДВЕРЬ ДЕБЮТ",
-      "ДЕКОР ДЕСНА ДИЕТА ДОЖДЬ ДОМИК ДОСКА ДОСУГ ДОХОД ДРАМА ДРОБЬ ДРОВА ДРОЗД ДУПЛО ДЯТЕЛ",
-      "ЖАЖДА ЖЕЛЧЬ ЖЕНИХ ЖЕТОН ЖИВОТ ЖИЛЕТ ЖИРАФ ЗАБОР ЗАВОД ЗАГАР ЗАКАТ ЗАКОН ЗАЛИВ ЗАМОК",
-      "ЗАПАС ЗАПАХ ЗАРЯД ЗАХОД ЗАЧЕТ ЗЕБРА ЗЕРНО ЗЕФИР ЗНАМЯ КАДКА КАМИН КАТЕР КЕГЛЯ КИОСК",
-      "АИСТЫ КОМОД КОНУС КОПЬЕ КОРОБ КОСТЬ КОТЕЛ КОЧКА КРУПА КУПОЛ ЛАЗЕР ЛАЙКА ЛАПША",
-      "ЛАСКА ЛИМОН ЛОДКА ЛОЖКА ЛОТОС ЛУЧИК ЛЫЖНЯ МАЙКА МАСКА МАЧТА МЕЛОК",
-      "МЕТЛА МЕТРО МЕШОК МИСКА МОРОЗ МУЗЕЙ МЫШКА НОСОК НОТКА ОБЛОМ ОБРАЗ ОБРУЧ ОЛЕНЬ",
-      "ОПЕРА ОРГАН ОРЕХИ ОТКОС ОТРЯД ПАКЕТ ПАЛКА ПАРОМ ПАСТА ПЕВЕЦ ПЕНАЛ ПЕТЛЯ ПИЛОТ ПИРОГ",
-      "ПЛАТО ПЛИТА ПЛОДЫ ПОВАР ПОКОЙ ПОЛЕТ ПОЛКА ПОЛЮС ПЧЕЛА РАДАР РАДИО РЕБУС РЕЛЬС",
-      "РОБОТ РОЯЛЬ РУБИН РУЧЕЙ РУЧКА РЫНОК РЮКЗАК САХАР СВЕЧА СЕДЛО СЕЗОН СЕТКА СКАЛА СКОБА",
-      "СМЕНА СОКОЛ СПОРТ СТВОЛ СТЕПЬ СТОЛБ СТРУЯ СУМКА СУШКА СФЕРА ТАБЛО ТАКСИ ТАНЕЦ ТЕСТО",
-      "ТИАРА ТИТАН ТКАНЬ ТОВАР ТОПАЗ ТОПОР ТОЧКА ТРОПА ТРУБА ТУМАН ТУФЛЯ УГОЛЬ УКРОП",
-      "УПРЕК УСТАВ ФАКЕЛ ФЕРМА ФОКУС ФОРМА ХАЛАТ ХВОСТ ХМЕЛЬ ХОМЯК ЦАПЛЯ ЦИФРА ЧАЙКА ЧАШКА",
-      "ЧЕРТА ЧЕХОЛ ЧИСЛО ШАЙБА ШЕЛЕСТ ШИШКА ШЛАНГ ШЛЕЙФ ШМЕЛЬ ШПРИЦ ШТОРА ШТУРМ ЩЕНОК ЭКРАН",
-      "ЭСКИЗ ЮНОША ЯСЕНЬ ЯЩИЦА",
-      "АЛЬБОМ АНКЕТА АПТЕКА БАЛКОН БАРСУК БЕРЕЗА БЕСЕДА БРЫЗГИ ВАНИЛЬ ВИТРАЖ ГЛОТОК",
-      "ДЕСЕРТ ДИАЛОГ ДОКЛАД ДРАКОН ЖЕМЧУГ ЖУРНАЛ ЗОЛОТО ЗОНТИК ЗРАЧОК КАМЕРА",
-      "КАРЕТА КАРМАН КАРТОН КИРПИЧ КЛУМБА КЛЮЧИК КНИЖКА КОВБОЙ КОВШИК КОЛЕНО КОЛЕСО КОЛПАК",
-      "КОЛЬЦО КОМЕТА КОМПАС КОНЬКИ КОРИЦА КОРОНА КОСТЕР КУБИКИ КУВШИН КУЛИСЫ КУРИЦА КУРОРТ",
-      "ЛАДОНЬ ЛАНДЫШ ЛЕДНИК ЛИСИЦА ЛОДОЧКА ЛОПАТА ЛОШАДЬ ЛЮБОВЬ МАГНИТ МАЛИНА МАНЕРА МАСТЕР",
-      "МАТРАС МЕДАЛЬ МЕДУЗА МЕТЕЛЬ МИШЕНЬ ОЗЕРЦО ОПУШКА ОРХИДЕЯ ПАЛАТА ПАЛЬМА ПЕЧЕНЬ",
-      "ПЛАКАТ ПЛАНЕР ПЛИТКА ПОБЕДА ПОЛОСА ПОРТАЛ РАКЕТА",
-      "РЫБАКИ САПОГИ СТАКАН СТЕКЛО",
-      "СУГРОБ СУНДУК ТЕЛЕГА ТОПОЛЬ ТЮЛЕНЬ ФАРФОР ФИАЛКА ФОНТАН ХОМЯКИ ЦВЕТОК",
-      "ЧАЙНИК ЧУДЕСА ШТОРКА ЩЕТИНА ЯСТРЕБ",
-      "АЙСБЕРГ БАХРОМА БЛОКНОТ БУЛОЧКА БУТЫЛКА ВАРЕНЬЕ ВИТРИНА ВОДОПАД ВОРОБЕЙ ВОСТОРГ ВЫПЕЧКА",
-      "ГЛУБИНА ДВОРНИК ДЕЛЬФИН ДЕРЕВНЯ ДИКТАНТ ДИНАМИК ДИРИЖЕР ДОГОВОР ДРЕВНИЙ ДУХОВКА ЕЖЕВИКА",
-      "ЗАВТРАК ЗАГАДКА ЗАНАВЕС ЗАРНИЦА ЗЕРКАЛО ИГРУШКА ИЗБУШКА КАБИНЕТ КАЛИТКА КАПИТАН",
-      "КЛАВИША КОЛОДЕЦ КОЛОКОЛ КОЛОННА КОМАРИК КОНВЕРТ КОНФЕТА КОПЕЙКА КОПИЛКА КОРАБЛЬ КОРЗИНА",
-      "КОРОБКА КОТЕНОК КОТЛЕТА КРОВАТЬ КРОЛИК ЛЕГЕНДА ЛУЖАЙКА ЛУКОШКО ЛУНОХОД МАГАЗИН",
-      "МАКАРОН МАКУШКА МЕДВЕДЬ МЕЛОДИЯ МОЛОТОК МОРКОВЬ МОТЫЛЕК МУРАВЕЙ МЫШОНОК",
-      "УЛЕЙ ЛИСА ЯКОРЬ ТУМБА КОЗЕЛ ЛЕБЕДЬ ЛОКОТЬ МОТЫЛЬ ЛЬДИНА ПАРУСА ПОДУШКА ПОРТРЕТ",
-      "РАССВЕТ РОМАШКА САМОЛЕТ СНЕГИРЬ ТЕТРАДЬ ЧЕРНИКА ШАХМАТЫ",
-    ].join(" ").split(" "),
-  };
-
-  const validWordSets = Object.fromEntries(
-    Object.entries(wordAnswersByLanguage).map(([language, answers]) => [
-      language,
-      new Set([...Object.values(answers).flat(), ...extraWordGuesses[language], ...commonWordGuesses[language]]),
-    ]),
-  );
   function wordLetterPattern(language) {
     return language === "ru" ? /^[А-Я]+$/ : /^[A-Z]+$/;
   }
@@ -267,6 +183,12 @@
   }
   function wordAnswerList(language, length) {
     return wordAnswersByLanguage[language][length];
+  }
+
+  function wordGuessIsValid(word, language) {
+    if (wordAnswerList(language, word.length)?.includes(word)) return true;
+    const lexicon = language === "ru" ? window.WordleRussianLexicon : window.WordleEnglishLexicon;
+    return lexicon[word.slice(0, 2)]?.includes(` ${word.slice(2)} `) ?? false;
   }
 
   function wordDayNumber(dateKey) {
@@ -332,7 +254,6 @@
     return states;
   }
   function wordSaveIsValid(value, expectedAnswer, language = "en", length = 5) {
-    const validWords = validWordSets[language];
     return (
       value &&
       typeof value === "object" &&
@@ -344,7 +265,6 @@
         typeof entry.word === "string" &&
         entry.word.length === length &&
         wordLetterPattern(language).test(entry.word) &&
-        validWords.has(entry.word) &&
         (entry.word !== expectedAnswer || index === value.guesses.length - 1)
       ) &&
       typeof value.currentGuess === "string" &&
@@ -354,11 +274,10 @@
   }
 
   window.WordleMechanics = {
-    wordAnswersByLanguage, extraWordGuesses, validWordSets,
     wordFirstPuzzleDate,
     wordLetterPattern, normalizeWordLetter,
     wordAnswerList, wordDayNumber, dailyWordFor, createWordStorageKey,
     wordStatsStorageKey, readWordStats,
-    scoreWordGuess, wordSaveIsValid,
+    scoreWordGuess, wordGuessIsValid, wordSaveIsValid,
   };
 })();

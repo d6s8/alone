@@ -13,40 +13,41 @@
   const gameOverScoreEl = document.getElementById("nb-gameover-score");
   const SIZE = 4;
   const WIN_TILE = 2048;
-  const STORAGE_KEY = "alone.2048.best.v1";
+  const BEST_KEY = "alone.2048.best.v1";
+  const GAME_KEY = "alone.2048.game.v1";
 
   let grid = [];
   let score = 0;
   let best = readBest();
   let lost = false;
-  let won = false;
   let previous = null;
 
   const keyMap = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
   let touchStart = null;
 
   function readBest() {
-    try {
-      const value = Number(window.localStorage.getItem(STORAGE_KEY));
-      return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
-    } catch (error) {
-      console.error("Could not read the 2048 best score.", error);
-      return 0;
-    }
+    const value = readSavedValue(BEST_KEY);
+    return Number.isSafeInteger(value) && value > 0 ? value : 0;
   }
 
-  function writeBest() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, String(best));
-    } catch (error) {
-      console.error("Could not save the 2048 best score.", error);
-    }
+  function isSavedPosition(value) {
+    return Number.isSafeInteger(value?.score) && value.score >= 0
+      && Array.isArray(value.grid) && value.grid.length === SIZE
+      && value.grid.every((row) => Array.isArray(row) && row.length === SIZE && row.every((tile) =>
+        tile === 0 || (Number.isSafeInteger(tile) && tile >= 2 && 2 ** Math.floor(Math.log2(tile)) === tile),
+      ))
+      && value.grid.some((row) => row.some((tile) => tile > 0));
   }
 
-  function showGameOver() {
-    if (!gameOverEl) return;
-    gameOverScoreEl.textContent = String(score);
-    gameOverEl.hidden = false;
+  function saveGame() {
+    writeSavedValue(GAME_KEY, { grid, score, previous });
+  }
+
+  function updateBest() {
+    if (score > best) {
+      best = score;
+      writeSavedValue(BEST_KEY, best);
+    }
   }
 
   function newGame() {
@@ -54,16 +55,18 @@
     M.spawnTile(grid, Math.random);
     M.spawnTile(grid, Math.random);
     score = 0;
-    won = false;
-    lost = false;
     previous = null;
-    undoBtn.disabled = true;
-    statusEl.textContent = "";
-    if (gameOverEl) gameOverEl.hidden = true;
-    render();
+    saveGame();
+    render("Arrow keys or swipe.");
   }
 
-  function render() {
+  function render(message = "") {
+    lost = !M.canMove(grid);
+    statusEl.textContent = lost ? "Game over. Try again."
+      : message || (M.hasWin(grid, WIN_TILE) ? "You reached 2048! Keep playing." : "");
+    gameOverEl.hidden = !lost;
+    gameOverScoreEl.textContent = String(score);
+    undoBtn.disabled = !previous;
     boardEl.replaceChildren();
     scoreEl.textContent = String(score);
     bestEl.textContent = String(best);
@@ -88,29 +91,12 @@
     else if (direction === "down") gained = M.moveDown(grid);
     const moved = before.some((row, r) => grid[r].some((v, c) => v !== row[c]));
     if (!moved) return;
-    previous = { grid: before, score, won };
-    undoBtn.disabled = false;
+    previous = { grid: before, score };
     score += gained;
     M.spawnTile(grid, Math.random);
-    if (score > best) {
-      best = score;
-      writeBest();
-    }
+    saveGame();
+    updateBest();
     render();
-    checkEnd();
-  }
-
-  function checkEnd() {
-    if (lost) return;
-    if (!won && M.hasWin(grid, WIN_TILE)) {
-      won = true;
-      statusEl.textContent = "You reached 2048! Keep playing.";
-    }
-    if (!M.canMove(grid)) {
-      lost = true;
-      statusEl.textContent = "Game over. Try again.";
-      showGameOver();
-    }
   }
 
   newGameBtn.addEventListener("click", newGame);
@@ -118,13 +104,9 @@
     if (!previous) return;
     grid = previous.grid;
     score = previous.score;
-    won = previous.won;
     previous = null;
-    lost = false;
-    undoBtn.disabled = true;
-    gameOverEl.hidden = true;
-    statusEl.textContent = "Move undone.";
-    render();
+    saveGame();
+    render("Move undone.");
   });
 
   document.addEventListener("keydown", (event) => {
@@ -157,6 +139,14 @@
   });
   boardEl.addEventListener("touchcancel", () => { touchStart = null; });
 
-  newGame();
-  statusEl.textContent = "Arrow keys or swipe.";
+  const saved = readSavedValue(GAME_KEY);
+  if (isSavedPosition(saved)) {
+    grid = saved.grid;
+    score = saved.score;
+    previous = isSavedPosition(saved.previous) ? saved.previous : null;
+    updateBest();
+    render();
+  } else {
+    newGame();
+  }
 })();

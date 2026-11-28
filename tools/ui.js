@@ -23,7 +23,12 @@
     if (!loadedGames.has(name)) {
       const folder = gameFolders[name];
       const loading = loadScript(`tools/${folder}/mechanics.js`)
-        .then(() => name === "blocks" ? loadScript("tools/blockblast/achievements.js") : undefined)
+        .then(() => {
+          if (name === "blocks") return loadScript("tools/blockblast/achievements.js");
+          if (name === "word") {
+            return Promise.all(["en", "ru"].map((language) => loadScript(`tools/wordle/lexicon-${language}.js`)));
+          }
+        })
         .then(() => loadScript(`tools/${folder}/game.js`))
         .catch((error) => { loadedGames.delete(name); throw error; });
       loadedGames.set(name, loading);

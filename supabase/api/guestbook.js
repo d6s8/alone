@@ -34,11 +34,8 @@ function getClientIp(request) {
     "unknown";
 }
 
-function normalizeText(value, allowNewlines) {
-  const controlCharacters = allowNewlines
-    ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g
-    : /[\u0000-\u001f\u007f]/g;
-  return value.replace(controlCharacters, allowNewlines ? "" : " ").trim();
+function normalizeMessage(value) {
+  return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim();
 }
 
 module.exports = async function handler(request, response) {
@@ -67,7 +64,7 @@ module.exports = async function handler(request, response) {
   try {
     if (request.method === "GET") {
       const query = new URLSearchParams({
-        select: "id,name,message,created_at",
+        select: "id,message,created_at",
         status: "eq.approved",
         order: "created_at.desc",
         limit: "20",
@@ -100,10 +97,8 @@ module.exports = async function handler(request, response) {
       return;
     }
 
-    const rawName = typeof body.name === "string" ? body.name : "";
     const rawMessage = typeof body.message === "string" ? body.message : "";
-    const name = Array.from(normalizeText(rawName, false)).slice(0, 24).join("") || "anonymous";
-    const message = normalizeText(rawMessage, true);
+    const message = normalizeMessage(rawMessage);
     if (!message || Array.from(message).length > 240) {
       sendJson(response, 400, { error: "Message must contain between 1 and 240 characters." });
       return;
@@ -133,7 +128,8 @@ module.exports = async function handler(request, response) {
         "Content-Type": "application/json",
         Prefer: "return=minimal",
       },
-      body: JSON.stringify({ name, message, status: "pending" }),
+      // Existing databases require a value in the legacy name column.
+      body: JSON.stringify({ name: "anonymous", message, status: "pending" }),
       signal: controller.signal,
     });
     if (!insert.ok) {
