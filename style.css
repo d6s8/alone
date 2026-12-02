@@ -431,7 +431,6 @@ button {
 .skill-preview {
   position: fixed;
   inset: auto;
-  left: clamp(12px, var(--skill-left, 12px), max(12px, 100% - 262px));
   width: min(250px, calc(100vw - 24px));
   margin: 0;
   padding: 11px 12px 12px;
@@ -450,7 +449,7 @@ button {
   height: 2px;
   margin-bottom: 8px;
   background: linear-gradient(90deg, var(--skill-accent), transparent);
-  transform-origin: left;
+  transform-origin: left center;
 }
 
 .skill-preview code {
@@ -478,26 +477,18 @@ button {
 
   .skill-preview:popover-open {
     opacity: 1;
-    animation: skill-preview-enter 280ms cubic-bezier(0.22, 0.7, 0.28, 1) both;
-  }
-
-  @starting-style {
-    .skill-preview:popover-open { opacity: 0; }
+    transition: none;
+    animation: skill-preview-reveal 210ms ease-out;
   }
 
   .skill-preview:popover-open::before {
-    animation: skill-preview-accent 350ms ease-out both;
+    animation: skill-preview-accent 250ms ease-out 50ms both;
   }
 }
 
-@keyframes skill-preview-enter {
-  from {
-    transform: translateY(var(--skill-slide, -8px)) scale(0.94);
-  }
-  65% {
-    transform: translateY(calc(var(--skill-slide, -8px) * -0.25)) scale(1.015);
-  }
-  to { transform: none; }
+@keyframes skill-preview-reveal {
+  from { clip-path: inset(-28px -28px 100% -28px); }
+  to { clip-path: inset(-28px); }
 }
 
 @keyframes skill-preview-accent {

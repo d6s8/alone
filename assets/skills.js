@@ -5,12 +5,26 @@
 
   function position(trigger, preview) {
     const bounds = trigger.getBoundingClientRect();
-    const viewportHeight = document.documentElement.clientHeight;
-    const flip = viewportHeight - bounds.bottom < 120 && bounds.top > viewportHeight - bounds.bottom;
-    preview.style.setProperty("--skill-left", `${bounds.left}px`);
-    preview.style.setProperty("--skill-slide", flip ? "8px" : "-8px");
-    preview.style.top = flip ? "auto" : `${bounds.bottom + 5}px`;
-    preview.style.bottom = flip ? `${viewportHeight - bounds.top + 5}px` : "auto";
+    const { clientWidth, clientHeight } = document.documentElement;
+    const margin = 12;
+    const gap = 12;
+    const width = Math.min(Math.max(250, bounds.width + 32), clientWidth - 2 * margin);
+    preview.style.width = `${width}px`;
+
+    // The closed popover needs a rendered box so we can measure its content height.
+    const measuring = !preview.matches(":popover-open");
+    if (measuring) preview.style.display = "block";
+    const height = preview.offsetHeight;
+    if (measuring) preview.style.removeProperty("display");
+
+    const centeredLeft = bounds.left + (bounds.width - width) / 2;
+    const left = Math.max(margin, Math.min(centeredLeft, clientWidth - width - margin));
+    const spaceBelow = clientHeight - bounds.bottom;
+    const placeBelow = spaceBelow >= height + gap + margin || spaceBelow >= bounds.top;
+    const preferredTop = placeBelow ? bounds.bottom + gap : bounds.top - gap - height;
+    const top = Math.max(margin, Math.min(preferredTop, clientHeight - height - margin));
+    preview.style.left = `${left}px`;
+    preview.style.top = `${top}px`;
   }
 
   for (const skill of skills) {

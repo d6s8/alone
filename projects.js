@@ -76,6 +76,7 @@ async function loadGitHubProjects() {
     console.error("Could not load projects from GitHub.", error);
   } finally {
     window.clearTimeout(timeout);
+    document.dispatchEvent(new Event("projects:ready"));
   }
 }
 
