@@ -3,7 +3,7 @@
 (() => {
   const gameCards = Array.from(document.querySelectorAll("[data-game-open]"));
   const gamePanels = Array.from(document.querySelectorAll("[data-game-panel]"));
-  const gameFolders = { blocks: "blockblast", word: "wordle", "2048": "2048", typing: "typing" };
+  const gameFolders = { blocks: "blockblast", word: "wordle", "2048": "2048", launchball: "launchball" };
   const loadedGames = new Map();
   // The build replaces this empty map with content hashes; source preview needs no build.
   const assetVersions = /* ASSET_VERSIONS */ {};

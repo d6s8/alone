@@ -1,0 +1,126 @@
+.launch-card {
+  background: linear-gradient(120deg, #303f46, #222c34);
+}
+
+.launch-card .launch-art {
+  top: 5px;
+  right: 2px;
+  width: 137px;
+  height: 88px;
+  border: 1px solid #86b6de66;
+  border-radius: 6px;
+  background-image:
+    radial-gradient(circle at 27px 57px, #e8ad76 0 5px, transparent 6px),
+    radial-gradient(circle at 110px 53px, transparent 0 9px, #8ac8b5 10px 11px, transparent 12px),
+    radial-gradient(circle, #86b6de50 1px, transparent 1px);
+  background-size: auto, auto, 12px 12px;
+  transform: rotate(-10deg);
+}
+
+.launch-art i {
+  position: absolute;
+  top: 57px;
+  left: 28px;
+  width: 67px;
+  border-top: 2px dashed var(--orange);
+  transform: rotate(-59deg);
+  transform-origin: left center;
+}
+
+.launch-art i + i {
+  top: 0;
+  left: 63px;
+  width: 70px;
+  border-color: var(--green);
+  transform: rotate(48deg);
+}
+
+.launch-play {
+  width: min(100%, 512px);
+  margin: 18px auto 0;
+  font-family: var(--mono);
+}
+
+.launch-toolbar,
+.launch-actions,
+.launch-level,
+.launch-readout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.launch-toolbar,
+.launch-readout {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.launch-toolbar {
+  margin-bottom: 8px;
+}
+
+.launch-actions {
+  flex-wrap: wrap;
+}
+
+.launch-toolbar button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--surface-raised);
+}
+
+.launch-toolbar .small-button {
+  min-height: 36px;
+  font-family: inherit;
+}
+
+.launch-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.launch-level,
+.launch-readout {
+  color: var(--muted);
+  font-size: var(--control-size);
+}
+
+#launch-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #141a22;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.launch-readout {
+  margin-top: 9px;
+}
+
+#launch-bounces {
+  color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+
+.launch-status,
+#launch-help {
+  font-size: var(--control-size);
+  line-height: 1.55;
+}
+
+.launch-status {
+  color: var(--text);
+}
+
+#launch-help {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+@media (pointer: coarse) {
+  .launch-toolbar .small-button {
+    min-height: 44px;
+  }
+}

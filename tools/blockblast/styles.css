@@ -246,7 +246,7 @@
   background: #17191e;
   color: var(--muted);
   font: inherit;
-  font-size: 10px;
+  font-size: var(--control-size);
 }
 
 .block-mode-tab {
@@ -633,15 +633,7 @@
   }
 
   .game-card-copy {
-    max-width: 90%;
-  }
-
-  .game-card-copy strong {
-    font-size: 13px;
-  }
-
-  .game-card-copy span {
-    font-size: 8px;
+    max-width: 100%;
   }
 
   .block-card-art {

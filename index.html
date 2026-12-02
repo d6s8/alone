@@ -9,8 +9,9 @@
     <link rel="stylesheet" href="tools/blockblast/styles.css?v=2" />
     <link rel="stylesheet" href="tools/wordle/styles.css?v=2" />
     <link rel="stylesheet" href="tools/2048/styles.css?v=2" />
-    <link rel="stylesheet" href="tools/typing/styles.css?v=3" />
+    <link rel="stylesheet" href="tools/launchball/styles.css" />
     <script src="projects.js" defer></script>
+    <script src="assets/skills.js" defer></script>
     <script src="guestbook.js" defer></script>
     <script src="tools/ui.js?v=1" defer></script>
   </head>
@@ -40,9 +41,9 @@
             <img class="hero-avatar" src="assets/images/avatar.jpg" alt="Profile illustration" />
           </div>
           <nav class="hero-nav" aria-label="Explore the site">
-            <a href="#projects">projects <span aria-hidden="true">↓</span></a>
-            <a href="#stack">stack <span aria-hidden="true">↓</span></a>
-            <a href="#minigames">minigames <span aria-hidden="true">↓</span></a>
+            <a href="#projects">projects</a>
+            <a href="#stack">stack</a>
+            <a href="#minigames">minigames</a>
           </nav>
         </section>
 
@@ -98,10 +99,34 @@
               I wish i know more.
             </p>
             <ul class="skills-list" aria-label="Technology stack">
-              <li><span class="skill-mark" aria-hidden="true">TS</span>typescript</li>
-              <li><span class="skill-mark" aria-hidden="true">&lt;/&gt;</span>html / css</li>
-              <li><span class="skill-mark" aria-hidden="true">&gt;_</span>node.js</li>
-              <li><span class="skill-mark" aria-hidden="true">PY</span>python</li>
+              <li>
+                <button type="button" class="skill-trigger" popovertarget="skill-typescript"><span class="skill-mark" aria-hidden="true">TS</span>typescript</button>
+                <div class="skill-preview" id="skill-typescript" popover>
+                  <code>type Status = "ready";</code>
+                  <p>Types for JavaScript that help catch mistakes before the code runs.</p>
+                </div>
+              </li>
+              <li>
+                <button type="button" class="skill-trigger" popovertarget="skill-web"><span class="skill-mark" aria-hidden="true">&lt;/&gt;</span>html / css</button>
+                <div class="skill-preview" id="skill-web" popover>
+                  <code>.card { display: grid; }</code>
+                  <p>HTML gives a page its structure. CSS handles layout, color, and motion.</p>
+                </div>
+              </li>
+              <li>
+                <button type="button" class="skill-trigger" popovertarget="skill-node"><span class="skill-mark" aria-hidden="true">&gt;_</span>node.js</button>
+                <div class="skill-preview" id="skill-node" popover>
+                  <code>$ node build.js</code>
+                  <p>Runs JavaScript outside the browser, including the build for this site.</p>
+                </div>
+              </li>
+              <li>
+                <button type="button" class="skill-trigger" popovertarget="skill-python"><span class="skill-mark" aria-hidden="true">PY</span>python</button>
+                <div class="skill-preview" id="skill-python" popover>
+                  <code>print("hello, world")</code>
+                  <p>A language for writing scripts, building bots, and working with data.</p>
+                </div>
+              </li>
             </ul>
           </div>
           <section class="now-playing mini-panel" aria-labelledby="now-playing-title">
@@ -181,18 +206,17 @@
             </button>
             <button
               type="button"
-              class="game-card game-card--words typing-card"
-              data-game-open="typing"
-              aria-controls="game-typing"
+              class="game-card launch-card"
+              data-game-open="launchball"
+              aria-controls="game-launchball"
               aria-expanded="false"
             >
-              <span class="game-card-art typing-art" aria-hidden="true">
-                <i>t</i><i>y</i><i>p</i><i>e</i><i>r</i>
-                <i>a</i><i>s</i><i>d</i><i>f</i><i>↵</i>
+              <span class="game-card-art launch-art" aria-hidden="true">
+                <i></i><i></i>
               </span>
               <span class="game-card-copy">
-                <strong>typing test</strong>
-                <span>type words · track speed &amp; accuracy</span>
+                <strong>launch the ball</strong>
+                <span>bounce off walls · light relays · reach the exit</span>
               </span>
             </button>
           </div>
@@ -371,37 +395,33 @@
             </div>
           </section>
 
-          <section class="game-panel typing-panel" id="game-typing" data-game-panel="typing" aria-label="Typing test" tabindex="-1" hidden>
+          <section class="game-panel" id="game-launchball" data-game-panel="launchball" aria-label="Launch the Ball" tabindex="-1" hidden>
             <div class="game-intro">
               <div>
-                <h3>typing test</h3>
-                <p>Type the text as fast as you can. Speed and accuracy are tracked.</p>
+                <h3>launch the ball</h3>
+                <p>Light every relay and reach the exit in a single shot. At zero bounces left, the next wall hit ends the attempt.</p>
               </div>
               <button type="button" class="small-button" data-game-close>close</button>
             </div>
-            <div class="typing-board">
-              <div class="typing-surface">
-                <div class="tt-line" id="tt-target" aria-hidden="true"></div>
-                <p class="sr-only" id="tt-prompt"></p>
-                <textarea id="tt-input" class="typing-input" rows="1" aria-label="Type the text shown" aria-describedby="tt-prompt" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" inputmode="text" enterkeyhint="done"></textarea>
+            <div class="launch-play">
+              <div class="launch-toolbar">
+                <label class="launch-level">level <select id="launch-level" class="small-button"></select></label>
+                <div class="launch-actions">
+                  <button type="button" class="small-button" id="launch-hint" aria-pressed="false" aria-controls="launch-board">hint</button>
+                  <button type="button" class="small-button" id="launch-retry">retry</button>
+                  <button type="button" class="small-button" id="launch-next" disabled>next level</button>
+                </div>
               </div>
-              <p class="typing-hint">Focus the text to start. Space moves to the next word.</p>
-              <p class="game-status typing-status" id="tt-status"></p>
-              <p class="sr-only" id="tt-announcement" role="status"></p>
-              <div class="typing-stats" id="tt-stats"></div>
-            </div>
-            <div class="typing-side">
-              <button type="button" class="small-button" id="tt-new">new test</button>
-              <button type="button" class="small-button" id="tt-reset-stats">reset stats</button>
-              <button type="button" class="small-button" id="tt-stats-open">stats</button>
-            </div>
-            <dialog class="game-dialog" id="tt-stats-dialog" aria-labelledby="tt-stats-title">
-              <div class="dialog-heading">
-                <h3 id="tt-stats-title">typing test stats</h3>
-                <form method="dialog"><button class="small-button" aria-label="Close stats">close</button></form>
+              <canvas id="launch-board" width="480" height="320" tabindex="0" aria-label="Launch the Ball board" aria-describedby="launch-help">
+                This game needs canvas support.
+              </canvas>
+              <div class="launch-readout">
+                <span id="launch-relays">relays 0/1</span>
+                <span>bounces left <strong id="launch-bounces">0</strong></span>
               </div>
-              <div class="word-stats-body" id="tt-stats-body"></div>
-            </dialog>
+              <p class="game-status launch-status" id="launch-status" role="status"></p>
+              <p id="launch-help">Tap to shoot, or hold and drag to aim, then release. Keyboard: ←/→ to aim, Enter to shoot, R to retry.</p>
+            </div>
           </section>
         </section>
 

@@ -9,6 +9,8 @@
   --orange: #e8ad76;
   --green: #8ac8b5;
   --blue: #86b6de;
+  --reading-size: 0.875rem;
+  --control-size: 0.8125rem;
   --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
@@ -150,7 +152,7 @@ button {
 .hero-bio {
   margin: 0;
   color: #cbc5bb;
-  font-size: clamp(11px, 2vw, 14px);
+  font-size: var(--reading-size);
 }
 
 .hero-tags,
@@ -212,22 +214,35 @@ button {
 }
 
 .hero-nav a {
+  --nav-mark: var(--orange);
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: var(--muted);
-  font-size: 11px;
+  gap: 6px;
+  color: var(--text);
+  font-size: var(--control-size);
   text-underline-offset: 4px;
 }
 
-.hero-nav a span,
-.hero-nav a:is(:hover, :focus-visible) {
-  color: var(--orange);
+.hero-nav a:nth-child(2) { --nav-mark: var(--blue); }
+.hero-nav a:nth-child(3) { --nav-mark: var(--green); }
+
+.hero-nav a::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border: 1px solid var(--nav-mark);
+  border-radius: 50%;
 }
 
 .hero-nav a:is(:hover, :focus-visible) {
+  color: var(--nav-mark);
   text-decoration: underline;
+}
+
+.hero-nav a:is(:hover, :focus-visible)::before {
+  background-color: var(--nav-mark);
 }
 
 @media (max-width: 420px) {
@@ -330,8 +345,9 @@ button {
 .project-card p {
   margin: 14px 0;
   color: #c4beb5;
-  font-size: 11px;
-  line-height: 1.7;
+  font-size: var(--reading-size);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .tag-row {
@@ -347,7 +363,7 @@ button {
   display: inline-block;
   margin-top: 15px;
   color: var(--blue);
-  font-size: 11px;
+  font-size: var(--control-size);
 }
 
 .text-link:hover {
@@ -365,8 +381,8 @@ button {
   max-width: 690px;
   margin: -5px 0 15px;
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.8;
+  font-size: var(--reading-size);
+  line-height: 1.6;
 }
 
 .skills-panel { padding: 5px 0; }
@@ -382,12 +398,16 @@ button {
 
 .skills-list li {
   --skill-accent: var(--blue);
+  min-width: 0;
+}
+
+.skill-trigger {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px clamp(8px, 2vw, 14px);
+  width: 100%;
+  min-height: 50px;
+  padding: 10px clamp(10px, 2vw, 16px);
   border: 1px solid var(--line);
   border-radius: 6px;
   background-color: var(--surface);
@@ -395,8 +415,93 @@ button {
   background-position: right;
   background-size: 140% 100%;
   color: var(--text);
-  font-size: 11px;
-  transition: border-color 180ms ease, background-position 220ms ease, transform 180ms ease;
+  font: inherit;
+  font-size: var(--control-size);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-position 220ms ease;
+}
+
+.skill-trigger:focus-visible,
+.skills-list li:has(.skill-preview:popover-open) .skill-trigger {
+  border-color: color-mix(in srgb, var(--skill-accent) 60%, var(--line));
+  background-position: left;
+}
+
+.skill-preview {
+  position: fixed;
+  inset: auto;
+  left: clamp(12px, var(--skill-left, 12px), max(12px, 100% - 262px));
+  width: min(250px, calc(100vw - 24px));
+  margin: 0;
+  padding: 11px 12px 12px;
+  border: 1px solid color-mix(in srgb, var(--skill-accent) 45%, var(--line));
+  border-radius: 8px;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--skill-accent) 13%, var(--surface)), var(--surface) 72%);
+  box-shadow: 0 10px 24px #0007;
+  color: var(--text);
+  font-size: var(--control-size);
+  line-height: 1.55;
+}
+
+.skill-preview::before {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, var(--skill-accent), transparent);
+  transform-origin: left;
+}
+
+.skill-preview code {
+  color: var(--skill-accent);
+  font-family: var(--mono);
+}
+
+.skill-preview p {
+  margin: 5px 0 0;
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill-preview {
+    opacity: 0;
+    transition:
+      opacity 260ms ease-out,
+      display 260ms allow-discrete,
+      overlay 260ms allow-discrete;
+  }
+
+  .skill-preview:not(:popover-open) {
+    pointer-events: none;
+  }
+
+  .skill-preview:popover-open {
+    opacity: 1;
+    animation: skill-preview-enter 280ms cubic-bezier(0.22, 0.7, 0.28, 1) both;
+  }
+
+  @starting-style {
+    .skill-preview:popover-open { opacity: 0; }
+  }
+
+  .skill-preview:popover-open::before {
+    animation: skill-preview-accent 350ms ease-out both;
+  }
+}
+
+@keyframes skill-preview-enter {
+  from {
+    transform: translateY(var(--skill-slide, -8px)) scale(0.94);
+  }
+  65% {
+    transform: translateY(calc(var(--skill-slide, -8px) * -0.25)) scale(1.015);
+  }
+  to { transform: none; }
+}
+
+@keyframes skill-preview-accent {
+  from { transform: scaleX(0); }
 }
 
 .skill-mark {
@@ -448,8 +553,7 @@ button {
   gap: 10px;
 }
 
-.mini-panel-heading h3,
-.game-intro h3 {
+.mini-panel-heading h3 {
   margin: 0;
   font-size: 12px;
 }
@@ -506,7 +610,7 @@ button {
   border-radius: 4px;
   background: var(--surface);
   cursor: pointer;
-  font-size: 10px;
+  font-size: var(--control-size);
 }
 
 .game-tab {
@@ -541,11 +645,16 @@ button {
   gap: 16px;
 }
 
+.game-intro h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
 .game-intro p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 10px;
-  line-height: 1.7;
+  font-size: var(--reading-size);
+  line-height: 1.55;
 }
 
 .small-button {
@@ -568,7 +677,7 @@ button {
   min-height: 17px;
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--control-size);
 }
 
 .number-board {
@@ -693,7 +802,12 @@ button {
   border-radius: 0 0 6px 6px;
   background: transparent;
   color: var(--text);
+  font-size: 1rem;
   outline: 0;
+}
+
+.guestbook-editor textarea::placeholder {
+  color: var(--muted);
 }
 
 .guestbook-toolbar {
@@ -737,6 +851,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -767,6 +882,7 @@ button {
 
 .wall-entry p {
   margin: 0;
+  font-size: var(--reading-size);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -833,13 +949,17 @@ button {
 }
 
 @media (hover: hover) {
-  .skills-list li:hover,
+  .skill-trigger:hover {
+    border-color: color-mix(in srgb, var(--skill-accent) 60%, var(--line));
+    background-position: left;
+  }
+
   .support-card:hover,
   .contact-grid a:hover {
     border-color: rgba(232, 173, 118, 0.46);
   }
 
-  .skills-list li:hover .skill-mark {
+  .skill-trigger:hover .skill-mark {
     background-color: color-mix(in srgb, currentColor 23%, transparent);
   }
 
@@ -864,14 +984,9 @@ button {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .skills-list li:hover,
   .support-card:hover,
   .contact-grid a:hover {
     transform: translateY(-2px);
-  }
-
-  .skills-list li:hover {
-    background-position: left;
   }
 
   .contact-grid a:hover span {
@@ -948,7 +1063,7 @@ button {
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: linear-gradient(90deg, rgba(20, 19, 28, 0.2), rgba(20, 19, 28, 0.72));
+  background: linear-gradient(90deg, rgba(20, 19, 28, 0.47), rgba(20, 19, 28, 0.62) 67%, rgba(20, 19, 28, 0.32));
   content: "";
 }
 
@@ -969,10 +1084,6 @@ button {
 
 .game-card--numbers {
   background: linear-gradient(120deg, #3a3530, #292729);
-}
-
-.game-card--words {
-  background: linear-gradient(120deg, #2b3b42, #252c34);
 }
 
 .game-card-art {
@@ -999,9 +1110,9 @@ button {
 }
 
 .game-card-copy span {
-  color: rgba(240, 237, 244, 0.72);
-  font-size: 10px;
-  line-height: 1.5;
+  color: #d7d4dc;
+  font-size: var(--control-size);
+  line-height: 1.4;
 }
 
 .game-panel {
@@ -1050,7 +1161,7 @@ button {
   align-items: center;
   gap: 7px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--control-size);
   cursor: pointer;
 }
 
